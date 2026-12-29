@@ -283,6 +283,8 @@ input:not([type=checkbox]):not([type=range]),textarea,.wahl{background-color:var
 body:not(.mitleiste) main{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}body.mitleiste main{padding-bottom:calc(200px + env(safe-area-inset-bottom,0px))}
 @media(max-height:480px) and (orientation:landscape){#nav{bottom:4px}#bar{bottom:64px}}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){#nav,#bar{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}.card:not(.wochen):not(#trzeit),.liste:not(.uebliste){background:var(--card)!important}body::before{display:none}dialog{background:var(--grund)!important}}
+.pauswahl .wide{margin-top:8px;min-height:50px}.blitz{position:fixed;inset:0;z-index:50;pointer-events:none;box-shadow:inset 0 0 0 10px var(--ring);opacity:0;animation:blitz .8s ease-in-out 2}@keyframes blitz{50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.blitz{animation:none;opacity:1}}
 b,strong{font-weight:600}
 .tafel+#inst{margin-top:14px}.android #nav button[data-p="5"]{display:none}</style></head><body>
 <main><div class="oben"><h1 id="title">Laden …</h1><button id="profil"></button></div><p class="mute" id="status" role="status"></p><div id="view"></div></main>
@@ -768,7 +770,7 @@ function trZeit(){
   if(len&&!pausArt())pausFrage(b);if(len&&pausArt()==='post'&&PP()&&PP().fehlt)b.append(el('p',{className:'mute',textContent:'Dein Server ist gerade nicht erreichbar. Lass den Bildschirm an, sonst hörst du nichts.'}));
 }
 function starten(l,i){
-  tr={l,i,d:heute()};if(pausArt()==='ton')setTimeout(spurBauen,300);menu=offen='';zw=probe=null;$('#dlg').onclose=null;
+  tr={l,i,d:heute()};if(pausArt()==='sperrton')setTimeout(spurBauen,300);menu=offen='';zw=probe=null;$('#dlg').onclose=null;
   sheet('Training',d=>{
     const x=tr.l[tr.i],z=zeitU(x.n),viele=tr.l.length>1,old=before(x.n,tr.d),last=old[old.length-1],list=sets(x),neu=()=>redraw(),c=el('div',{className:'card'});
     setTimeout(wachTraining);const kopf=d.querySelector('.kopf');kopf.querySelector('h1').textContent=x.n;kopf.querySelector('button').textContent='Beenden';
@@ -2246,7 +2248,10 @@ const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 // Bescheid am Ende der Pause, auch wenn das Handy gesperrt ist. Das iPhone hält Zähler im Hintergrund an,
 // eine laufende Tonspur aber nicht: Sie ist still und hat den Signalton am Ende. Die Wahl gilt für dieses Gerät
 const PA_ENDE=360;let spur=null,spurAn=false,spurNull=0;
-const pausArt=()=>{try{return localStorage.getItem('pausart')||''}catch(e){return''}},PP=()=>window.PAUSENPOST;
+// Wer früher „Mit Ton“ gewählt hatte, dem ging die Musik aus: Diese Wahl gilt nicht mehr, es wird neu gefragt
+const pausArt=()=>{try{const v=localStorage.getItem('pausart');return v==='ton'?'':v||''}catch(e){return''}},
+  // „ambient“ mischt den Ton unter die Musik anderer Apps, statt sie anzuhalten
+  mischen=()=>{try{if(navigator.audioSession&&!spurAn&&navigator.audioSession.type!=='ambient')navigator.audioSession.type='ambient'}catch(e){}},PP=()=>window.PAUSENPOST;
 function spurBauen(){
   if(spur)return spur;const f=8000,n=Math.round((PA_ENDE+1.6)*f),b=new ArrayBuffer(44+n*2),v=new DataView(b),d=new Int16Array(b,44),t_=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
   t_(0,'RIFF');v.setUint32(4,36+n*2,true);t_(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,f,true);v.setUint32(28,f*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);t_(36,'data');v.setUint32(40,n*2,true);
@@ -2255,36 +2260,41 @@ function spurBauen(){
   for(let k=0;k<3;k++)for(let i=0,a=(PA_ENDE+k*.42)*f|0,l=.28*f;i<l;i++)d[a+i]=Math.sin(i/f*2*Math.PI*880)*24000*Math.min(1,i/80,(l-i)/200);
   spur=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));spur.preload='auto';spur.setAttribute('playsinline','');spur.onended=()=>spurAus();return spur;
 }
-function spurAus(){spurAn=false;if(spur&&!spur.paused)spur.pause();try{if(navigator.audioSession)navigator.audioSession.type='auto';if(navigator.mediaSession)navigator.mediaSession.playbackState='none'}catch(e){}}
+function spurAus(){spurAn=false;if(spur&&!spur.paused)spur.pause();try{if(navigator.mediaSession){navigator.mediaSession.playbackState='none';navigator.mediaSession.metadata=null}}catch(e){}mischen()}
 function spurStellen(rest){const s=()=>{if(spurAn&&spur)spur.currentTime=Math.max(0,PA_ENDE-Math.max(0,spurNull-Date.now())/1000)};spurNull=Date.now()+rest*1000;if(spur.readyState>0)s();else spur.addEventListener('loadedmetadata',s,{once:true})}
 function pauseMelden(rest){
   const a=pausArt();
-  if(a==='ton'){spurBauen();spurAn=true;try{if(navigator.audioSession)navigator.audioSession.type='playback';if(navigator.mediaSession){navigator.mediaSession.metadata=new MediaMetadata({title:'Pause läuft',artist:'Trainingsbuch'});navigator.mediaSession.playbackState='playing'}}catch(e){}
+  if(a==='sperrton'){spurBauen();spurAn=true;try{if(navigator.audioSession)navigator.audioSession.type='playback';if(navigator.mediaSession){navigator.mediaSession.metadata=new MediaMetadata({title:'Pause läuft',artist:'Trainingsbuch'});navigator.mediaSession.playbackState='playing'}}catch(e){}
     if(!spur.paused)spur.pause();spurStellen(rest);const p=spur.play();if(p)p.catch(()=>{spurAn=false})}
   else if(a==='post'&&PP())PP().los(Math.round(rest));
 }
 function pauseStill(){if(spurAn)spurAus();if(PP())PP().weg()}
 // Einmal fragen, wenn die erste Pause läuft
 function pausFrage(b){
-  const nimm=v=>async()=>{if(v==='post'&&PP()){try{await PP().ein()}catch(e){const m=$('#pausmeld');if(m)m.textContent=e.message||'Das hat nicht geklappt.';return}}try{localStorage.setItem('pausart',v)}catch(e){}if(v==='ton'||v==='post'){if(tick&&len)pauseMelden(Math.max(1,len-(Date.now()-from)/1000))}trZeit();if(!tr&&redraw)redraw()};
-  b.append(el('div',{className:'pausfrage'},el('b',{textContent:'Auch bei gesperrtem Handy Bescheid geben?'}),el('div',{className:'row dreier'},btn('Mit Ton',nimm('ton')),PP()?btn('Mitteilung',nimm('post')):'',btn('Nein',nimm('aus'))),
-    el('p',{className:'mute',id:'pausmeld',role:'status',textContent:'Ton geht überall, auch ohne Internet, aber Musik aus anderen Apps geht dabei aus.'+(PP()?' Bei der Mitteilung läuft sie weiter, dafür muss dein Server erreichbar sein.':'')})));
+  const nimm=v=>async()=>{if(v==='post'&&PP()){try{await PP().ein()}catch(e){const m=$('#pausmeld');if(m)m.textContent=e.message||'Das hat nicht geklappt.';return}}try{localStorage.setItem('pausart',v)}catch(e){}if(v==='sperrton'||v==='post'){if(tick&&len)pauseMelden(Math.max(1,len-(Date.now()-from)/1000))}trZeit();if(!tr&&redraw)redraw()};
+  b.append(el('div',{className:'pausfrage'},el('b',{textContent:'Wie soll ich am Ende der Pause Bescheid geben?'}),el('div',{className:'pauswahl'},btn('Ton, Musik läuft weiter',nimm('aus'),'blue wide'),PP()?btn('Mitteilung, auch gesperrt',nimm('post'),'wide'):'',btn('Ton auch gesperrt, Musik geht aus',nimm('sperrton'),'wide')),
+    el('p',{className:'mute',id:'pausmeld',role:'status',textContent:'Beim ersten Weg bleibt das Handy im Training von selbst an. Sperr es nicht, sonst kommt kein Ton.'+(PP()?' Die Mitteilung braucht deinen Server, also zuhause oder mit WireGuard.':'')})));
 }
 function pausKarte(){
-  const a=pausArt()||'aus',m=el('p',{className:'mute',role:'status',textContent:{ton:'Geht überall, auch ohne Internet und bei stummem Handy. Musik aus anderen Apps geht dabei aus.',post:'Musik läuft weiter. Geht nur, wenn dein Server erreichbar ist, also zuhause oder mit WireGuard.',aus:'Der Ton kommt nur, solange der Bildschirm an ist.'}[a]});
-  return el('div',{className:'card'},el('h2',{textContent:'Pause vorbei bei gesperrtem Handy'}),umschalter([['ton','Mit Ton'],...(PP()?[['post','Mitteilung']]:[]),['aus','Aus']],a,async v=>{if(v==='post')try{await PP().ein()}catch(e){m.textContent=e.message||'Das hat nicht geklappt.';return}try{localStorage.setItem('pausart',v)}catch(e){}redraw()},'Bescheid am Ende der Pause'),m,
-    a==='aus'?'':btn('Ausprobieren (10 Sekunden)',function(){start(10);m.textContent='Sperr jetzt dein Handy. Nach 10 Sekunden sollte es sich melden.'},'wide'));
+  const a=pausArt()||'aus',m=el('p',{className:'mute',role:'status',textContent:{sperrton:'Geht auch ohne Internet und bei stummem Handy. Musik aus anderen Apps geht dabei aus.',post:'Musik läuft weiter. Geht nur, wenn dein Server erreichbar ist, also zuhause oder mit WireGuard.',aus:'Musik läuft weiter. Der Ton kommt, solange der Bildschirm an ist und das Handy nicht auf stumm steht.'}[a]});
+  return el('div',{className:'card'},el('h2',{textContent:'Wenn die Pause vorbei ist'}),umschalter([['aus','Ton'],...(PP()?[['post','Mitteilung']]:[]),['sperrton',PP()?'Gesperrt':'Ton, auch gesperrt']],a,async v=>{if(v==='post')try{await PP().ein()}catch(e){m.textContent=e.message||'Das hat nicht geklappt.';return}try{localStorage.setItem('pausart',v)}catch(e){}redraw()},'Bescheid am Ende der Pause'),m,
+    btn('Ausprobieren (10 Sekunden)',function(){start(10);m.textContent=a==='aus'?'Lass den Bildschirm an. Nach 10 Sekunden kommt der Ton, deine Musik läuft weiter.':'Sperr jetzt dein Handy. Nach 10 Sekunden sollte es sich melden.'},'wide'));
 }
 // Die Leiste ist nur da, wenn eine Zeit läuft oder die Stoppuhr gerade angehalten wurde
 let steht=false;
 function leiste(){const p=!!(tick&&len),w=!!tick&&!len,e=!tick&&steht;$('#bar').hidden=!(p||w||e);document.body.classList.toggle('mitleiste',p||w||e);$('#rest').hidden=$('#less').hidden=$('#more').hidden=!p;$('#watch').hidden=p;$('#watch').textContent=w?'Stopp':'Neu starten';$('#barzu').hidden=!e}
 function stop(ende){clearInterval(tick);tick=null;if(!ende)pauseStill();hold=null;steht=false;leiste();trZeit()}
-function beep(n=3){if(audio)for(let i=0;i<n;i++){const o=audio.createOscillator();o.frequency.value=880;o.connect(audio.destination);o.start(audio.currentTime+i*.4);o.stop(audio.currentTime+i*.4+.25)}}
-function tonAn(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){}}
+function beep(n=3){
+  if(!audio)return;mischen();const los=()=>{for(let i=0;i<n;i++){const o=audio.createOscillator();o.frequency.value=880;o.connect(audio.destination);o.start(audio.currentTime+i*.4);o.stop(audio.currentTime+i*.4+.25)}};
+  if(audio.state==='running')los();else{try{const p=audio.resume();if(p)p.then(los,()=>{})}catch(e){}}
+}
+// Falls das Handy stumm ist: Der Rand leuchtet am Ende der Pause zweimal auf
+function blitz(){const b=el('div',{className:'blitz',ariaHidden:'true'});($('#dlg').open?$('#dlg'):document.body).append(b);setTimeout(()=>b.remove(),1700)}
+function tonAn(){mischen();try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){}}
 function start(sec){
   tonAn();
   stop();from=Date.now();len=sec;
-  const run=()=>{const p=Math.floor((Date.now()-from)/1000);$('#time').textContent=fmt(len?Math.max(0,len-p):p);if($('#dtime'))$('#dtime').textContent=$('#time').textContent;ringStellen();if(len&&p>=len){const spaet=Date.now()-from-len*1000,sagte=spurAn||pausArt()!=='aus'&&pausArt()&&spaet>1500;if(pausArt()==='post'&&!document.hidden&&PP())PP().weg();stop(true);if(!sagte)beep();return}
+  const run=()=>{const p=Math.floor((Date.now()-from)/1000);$('#time').textContent=fmt(len?Math.max(0,len-p):p);if($('#dtime'))$('#dtime').textContent=$('#time').textContent;ringStellen();if(len&&p>=len){const spaet=Date.now()-from-len*1000,sagte=spurAn||pausArt()!=='aus'&&pausArt()&&spaet>1500;if(pausArt()==='post'&&!document.hidden&&PP())PP().weg();stop(true);if(!sagte)beep();if(!document.hidden)blitz();return}
     if(len&&len-p<=2&&!document.hidden&&pausArt()==='post'&&PP())PP().weg();
     // Halteübung: Ton bei der Zielzeit, bei zwei Seiten nach jeder Seite
     if(!len&&hold&&hold.ziel&&hold.st<(hold.seite?2:1)&&p>=hold.ziel*(hold.st+1)){hold.st++;beep();const d=$('#dziel');if(d){d.textContent=zielText();d.className='da'}const s=$('#haltinfo');if(s)s.textContent=zielText()}};
