@@ -1,0 +1,33 @@
+name: iPhone-App bauen und testen
+on:
+  push:
+    branches: [iphone-app]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Projekt erzeugen
+        run: brew install xcodegen && cd iphone && xcodegen generate
+      - name: Bauen und testen
+        run: |
+          cd iphone
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
+          set -o pipefail
+          xcodebuild test -project Trainingsbuch.xcodeproj -scheme Trainingsbuch -destination "id=$ID" -resultBundlePath build/Ergebnis.xcresult CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO 2>&1 | tee build.log | grep -E "error:|warning: .*swift|Test Case|TEST|failed" 
+      - name: Fassung für echte Geräte bauen (ohne Unterschrift)
+        run: cd iphone && xcodebuild build -project Trainingsbuch.xcodeproj -scheme Trainingsbuch -configuration Release -destination "generic/platform=iOS" CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Bilder herausholen
+        if: always()
+        run: cd iphone && xcrun xcresulttool export attachments --path build/Ergebnis.xcresult --output-path build/Bilder || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Bilder-und-Protokoll
+          path: |
+            iphone/build/Bilder
+            iphone/build.log
