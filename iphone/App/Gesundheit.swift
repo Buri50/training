@@ -81,10 +81,19 @@ final class Gesundheit: @unchecked Sendable {
     func erlauben() async throws -> Bool {
         guard HKHealthStore.isHealthDataAvailable() else { return false }
         #if DEBUG
-        if Testdaten.gewollt { try await Testdaten.anlegen(speicher) }
+        if Testdaten.gewollt { try await Self.zweimal { try await Testdaten.anlegen(self.speicher) } }
         #endif
-        try await speicher.requestAuthorization(toShare: [], read: lesetypen)
+        try await Self.zweimal { try await self.speicher.requestAuthorization(toShare: [], read: self.lesetypen) }
         return true
+    }
+
+    /// Kurz nach dem Einschalten ist Apple Health manchmal noch nicht bereit. Dann hilft ein zweiter Versuch.
+    private static func zweimal(_ schritt: () async throws -> Void) async throws {
+        do { try await schritt() } catch {
+            NSLog("Apple Health, erster Versuch: %@", "\(error)")
+            try await Task.sleep(nanoseconds: 2_000_000_000)
+            try await schritt()
+        }
     }
 
     // MARK: - Lesen

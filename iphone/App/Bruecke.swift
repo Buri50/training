@@ -25,7 +25,7 @@ final class Bruecke: NSObject, WKScriptMessageHandlerWithReply {
         case "wach":
             UIApplication.shared.isIdleTimerDisabled = werte["an"] as? Bool ?? false
         case "healthErlauben":
-            do { return (try await Gesundheit.shared.erlauben(), nil) } catch { return (nil, "health") }
+            do { return (try await Gesundheit.shared.erlauben(), nil) } catch { return (nil, "health:\((error as NSError).code)") }
         case "health":
             let ab = Date(timeIntervalSince1970: ((werte["ab"] as? NSNumber)?.doubleValue ?? 0) / 1000)
             do { return (try await Gesundheit.shared.lesen(ab: ab), nil) } catch { return (nil, "health") }

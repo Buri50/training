@@ -18,6 +18,7 @@ targets:
       - { path: Web, type: folder, buildPhase: resources }
       - { path: ../rep, type: folder, buildPhase: resources }
       - { path: ../rep2, type: folder, buildPhase: resources }
+      - { path: ../scan, type: folder, buildPhase: resources }
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.buri50.trainingsbuch
@@ -38,7 +39,7 @@ targets:
         UILaunchScreen: { UIColorName: Hintergrund }
         UIApplicationSceneManifest: { UIApplicationSupportsMultipleScenes: false }
         NSHealthShareUsageDescription: Trainingsbuch zeigt dir Trainings, Schritte, Puls, Schlaf und weitere Werte deiner Apple Watch neben deinem Krafttraining. Die Daten bleiben auf deinem iPhone.
-        NSCameraUsageDescription: Damit kannst du eigene Übungen fotografieren. Die Fotos bleiben in der App.
+        NSCameraUsageDescription: Damit kannst du Strichcodes auf Packungen lesen und eigene Übungen fotografieren. Die Bilder bleiben auf deinem iPhone.
     postBuildScripts:
       # Nur für den Test: Im Simulator legt die App ein paar Health-Werte an. Die fertige App schreibt nie in Apple Health.
       - name: Testerlaubnis (nur Debug)

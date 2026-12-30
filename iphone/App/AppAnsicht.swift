@@ -64,6 +64,11 @@ final class AppAnsicht: UIViewController, WKNavigationDelegate, WKUIDelegate {
         return nil
     }
 
+    // Nur die eigene Oberfläche darf die Kamera nutzen, und nur ohne Mikrofon. Nach der Erlaubnis fragt iOS beim ersten Mal selbst.
+    func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType, decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+        decisionHandler(origin.protocol == "trainingsbuch" && frame.isMainFrame && type == .camera ? .grant : .deny)
+    }
+
     // Räumt iOS die Oberfläche im Hintergrund weg, wird sie neu geladen. Die Daten liegen sicher im Speicher.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         webView.load(URLRequest(url: Self.start))
@@ -73,7 +78,7 @@ final class AppAnsicht: UIViewController, WKNavigationDelegate, WKUIDelegate {
 /// Liefert die mitgelieferten Dateien an die Oberfläche. Ins Internet geht dabei nichts.
 final class Dateien: NSObject, WKURLSchemeHandler {
     private let ordner = Bundle.main.resourceURL!.standardizedFileURL
-    private static let arten = ["html": "text/html; charset=utf-8", "webp": "image/webp", "png": "image/png"]
+    private static let arten = ["html": "text/html; charset=utf-8", "webp": "image/webp", "png": "image/png", "js": "text/javascript; charset=utf-8", "wasm": "application/wasm"]
 
     func webView(_ webView: WKWebView, start aufgabe: WKURLSchemeTask) {
         guard let ziel = aufgabe.request.url else { return }
