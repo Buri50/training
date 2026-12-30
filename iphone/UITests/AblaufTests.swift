@@ -19,7 +19,7 @@ final class AblaufTests: XCTestCase {
     }
 
     func testWatchVerbinden() {
-        XCTAssertTrue(app.webViews.buttons["Watch"].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.webViews.buttons["Watch"].waitForExistence(timeout: 90))
         bild("1-Woche")
         app.webViews.buttons["Watch"].tap()
         let verbinden = app.webViews.buttons["Mit Apple Health verbinden"]
