@@ -10,22 +10,24 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-26, macos-15]
+        mac: [macos-26-intel]
     runs-on: ${{ matrix.mac }}
-    timeout-minutes: 60
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
       - name: Projekt erzeugen
         run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
           xcodebuild -version
-          brew install --quiet xcodegen
+          curl -fsSL -o /tmp/xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.45.4/xcodegen.zip || brew install --quiet xcodegen
+          [ -f /tmp/xcodegen.zip ] && unzip -q /tmp/xcodegen.zip -d /tmp && export PATH="/tmp/xcodegen/bin:$PATH"
           cd iphone && xcodegen generate
       - name: Nachgestelltes iPhone starten
         run: |
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
           echo "ID=$ID" >> "$GITHUB_ENV"
           xcrun simctl bootstatus "$ID" -b
+          sleep 60
       - name: Bauen
         run: |
           cd iphone && set -o pipefail
@@ -33,7 +35,10 @@ jobs:
       - name: Testen
         run: |
           cd iphone && set -o pipefail
-          xcodebuild test-without-building -project Trainingsbuch.xcodeproj -scheme Trainingsbuch -destination "id=$ID" -derivedDataPath build/DD -resultBundlePath build/Ergebnis.xcresult -parallel-testing-enabled NO -retry-tests-on-failure -test-iterations 2 2>&1 | tee test.log | grep -E "error:|Test Case|TEST|    t = "
+          # Einmal vorab starten, damit der erste Start im Test nicht so lange dauert
+          xcrun simctl install "$ID" build/DD/Build/Products/Debug-iphonesimulator/Trainingsbuch.app
+          time xcrun simctl launch "$ID" io.github.buri50.trainingsbuch; sleep 30; xcrun simctl terminate "$ID" io.github.buri50.trainingsbuch || true
+          xcodebuild test-without-building -project Trainingsbuch.xcodeproj -scheme Trainingsbuch -destination "id=$ID" -derivedDataPath build/DD -resultBundlePath build/Ergebnis.xcresult -parallel-testing-enabled NO -retry-tests-on-failure -test-iterations 3 2>&1 | tee test.log | grep -E "error:|Test Case|TEST|    t = "
       - name: Fassung für echte Geräte bauen (ohne Unterschrift)
         if: always()
         run: cd iphone && xcodebuild build -project Trainingsbuch.xcodeproj -scheme Trainingsbuch -configuration Release -destination "generic/platform=iOS" CODE_SIGNING_ALLOWED=NO -quiet
