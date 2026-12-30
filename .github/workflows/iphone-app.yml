@@ -38,7 +38,7 @@ jobs:
           # Einmal vorab starten, damit der erste Start im Test nicht so lange dauert
           xcrun simctl install "$ID" build/DD/Build/Products/Debug-iphonesimulator/Trainingsbuch.app
           time xcrun simctl launch "$ID" io.github.buri50.trainingsbuch; sleep 30; xcrun simctl terminate "$ID" io.github.buri50.trainingsbuch || true
-          xcodebuild test-without-building -project Trainingsbuch.xcodeproj -scheme Trainingsbuch -destination "id=$ID" -derivedDataPath build/DD -resultBundlePath build/Ergebnis.xcresult -parallel-testing-enabled NO -retry-tests-on-failure -test-iterations 3 2>&1 | tee test.log | grep -E "error:|Test Case|TEST|    t = "
+          xcodebuild test-without-building -project Trainingsbuch.xcodeproj -scheme Trainingsbuch -destination "id=$ID" -derivedDataPath build/DD -resultBundlePath build/Ergebnis.xcresult -parallel-testing-enabled NO -retry-tests-on-failure -test-iterations 3 2>&1 | tee test.log | grep -E "error:|Test Case|TEST|SICHTBAR|    t = "
       - name: Fassung für echte Geräte bauen (ohne Unterschrift)
         if: always()
         run: cd iphone && xcodebuild build -project Trainingsbuch.xcodeproj -scheme Trainingsbuch -configuration Release -destination "generic/platform=iOS" CODE_SIGNING_ALLOWED=NO -quiet

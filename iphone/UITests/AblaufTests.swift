@@ -22,14 +22,20 @@ final class AblaufTests: XCTestCase {
         XCTAssertTrue(app.webViews.buttons["Watch"].waitForExistence(timeout: 90))
         bild("1-Woche")
         app.webViews.buttons["Watch"].tap()
+        // Beim Wiederholen ist die App schon verbunden, dann stehen die Werte gleich da
         let verbinden = app.webViews.buttons["Mit Apple Health verbinden"]
-        XCTAssertTrue(verbinden.waitForExistence(timeout: 10))
-        bild("2-Watch-leer")
-        verbinden.tap()
-        // Einmal zum Anlegen der Testwerte, einmal zum Lesen
-        for runde in 1...2 { erlaubnis(runde) }
-        XCTAssertTrue(app.webViews.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Schritte'")).firstMatch.waitForExistence(timeout: 60))
-        XCTAssertTrue(app.webViews.staticTexts.containing(NSPredicate(format: "label CONTAINS '4.321'")).firstMatch.waitForExistence(timeout: 10))
+        if verbinden.waitForExistence(timeout: 20) {
+            bild("2-Watch-leer")
+            verbinden.tap()
+            // Einmal zum Anlegen der Testwerte, einmal zum Lesen
+            for runde in 1...2 { erlaubnis(runde) }
+        }
+        // Jede Kachel ist ein Knopf, die Werte stehen in seinem Namen
+        let schritte = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'Schritte'")).firstMatch
+        let da = schritte.waitForExistence(timeout: 90)
+        if !da { print("SICHTBAR", app.webViews.buttons.allElementsBoundByIndex.prefix(20).map(\.label), app.webViews.staticTexts.allElementsBoundByIndex.prefix(20).map(\.label)) }
+        XCTAssertTrue(da)
+        XCTAssertTrue(schritte.label.contains("4.321") || schritte.label.contains("4321") || schritte.label.contains("4,321"), schritte.label)
         bild("4-Watch-Daten")
     }
 
