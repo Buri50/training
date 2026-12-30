@@ -2854,8 +2854,81 @@ Käsebrot, ohne Butter|käsestulle|275|13|Scheibe:80|10.5,6.5,30,1.5,4,1.6
 Wurstbrot, ohne Butter|salamibrot wurststulle|270|11|Scheibe:75|11,4,29.5,1.5,4,1.9
 Tee, ungesüßt|schwarztee grüntee früchtetee kräutertee pfefferminztee|1|0|Tasse:200|,,.2
 Grillhähnchen|brathähnchen broiler gockel|215|25|halbes (ohne Knochen):300;Portion:150|12.8,3.3,,,,.9`.split('\n').map(z=>{const [n,s,k,p,o,w]=z.split('|');return{n,s,k:+k,p:+p,w:nwAus(w),o:o.split(';').map(x=>{const i=x.lastIndexOf(':');return[x.slice(0,i),+x.slice(i+1)]})}});
+// Marken: Eiweißpulver, Drinks, Riegel. Werte je 100 g oder 100 ml vom Etikett
+const ESMARKE=`P|ESN Designer Whey|whey eiweißpulver proteinpulver shake|374|75|Portion:30|4.4,2.3,6.8,5,0,1.4
+P|ESN Isoclear Whey Isolate|clear whey isolat eiweißpulver proteinpulver|349|83|Portion:30|0,0,.7,.4,?,.1
+P|ESN Vegan Designer Protein, Soja|vegan eiweißpulver proteinpulver|357|76|Portion:35|1.5,.8,5.5,1.5,2.1,.4
+P|ESN Vegan Designer Protein, Erbse|vegan eiweißpulver proteinpulver hanf|382|69|Portion:35|7.1,2,5,1.1,4.5,1.6
+P|More Nutrition Total Protein|more whey casein eiweißpulver proteinpulver shake|397|77|Portion:30|6.9,4.3,6,5.9,0,.51
+P|More Nutrition Clear Protein|more clear whey isolat eiweißpulver proteinpulver|348|81|Portion:30|0,0,2.3,0,0,.11
+P|Myprotein Impact Whey|my protein whey eiweißpulver proteinpulver shake|379|72|Portion:30|5.9,3.6,8.9,5.1,?,?
+P|Myprotein Impact Whey Isolate|my protein whey isolat eiweißpulver proteinpulver|346|80|Portion:30|.9,.4,4.8,1.9,?,.63
+P|Optimum Nutrition Gold Standard Whey|on whey eiweißpulver proteinpulver shake|371|79|Messlöffel:30|4,1.3,4.6,3.4,?,.51
+P|Optimum Nutrition Gold Standard Casein|on casein eiweißpulver proteinpulver|354|73|Messlöffel:33|1.8,1.2,11,4.2,0,1.4
+P|Foodspring Whey Protein|food spring whey eiweißpulver proteinpulver shake|365|77|Portion:30|3.9,2.7,5.2,3.6,?,.81
+P|Foodspring Clear Whey|food spring clear whey isolat eiweißpulver proteinpulver|374|85|Portion:30|.4,.3,2.2,.5,.1,.13
+P|IronMaxx 100% Whey Protein|iron maxx whey eiweißpulver proteinpulver shake|388|75|Portion:50|6.5,3.8,7.3,6.4,?,.75
+P|Body Attack 100% Whey Protein|whey eiweißpulver proteinpulver shake|395|81|Portion:30|4.4,2.7,8.3,6.6,?,1.2
+P|Scitec 100% Whey Protein Professional|whey eiweißpulver proteinpulver shake|383|73.3|Portion:30|5.7,3,8,6,?,1.6
+P|BioTechUSA 100% Pure Whey|biotech whey eiweißpulver proteinpulver shake|381|73|Portion:28|6.5,2.3,6.5,3.7,?,1.4
+P|Olimp Whey Protein Complex 100%|whey eiweißpulver proteinpulver shake|385|75|Portion:35|4.2,.7,11,4,?,.3
+P|Weider Premium Whey|whey eiweißpulver proteinpulver shake|394|82|Portion:30|4.4,?,6.5,?,?,?
+P|Weider Overnight Casein|casein eiweißpulver proteinpulver|380|88|Portion:25|1,.8,3.3,1.3,?,.6
+P|All Stars Whey Protein|whey eiweißpulver proteinpulver shake|389|75.8|Portion:30|6,3.4,5.2,4.1,?,.38
+P|Sportness Whey Protein (dm)|whey eiweißpulver proteinpulver shake|373|80|Portion:30|3.1,1.7,6.1,4.6,?,.7
+P|Sportness Protein Shake Vegan (dm)|vegan eiweißpulver proteinpulver|359|76|Portion:30|3.5,1.4,3.5,1,4.4,3
+P|Doppelherz Whey Protein|whey eiweißpulver proteinpulver shake|352|67|Portion:30|5.4,?,7.7,6.4,2.7,.3
+P|Bulk Pure Whey Protein|whey eiweißpulver proteinpulver shake|378|71|Portion:32|3.5,1.9,15,12,1.4,1
+P|GymBeam True Whey|gym beam whey eiweißpulver proteinpulver shake|378|75|Portion:30|5.9,3.4,6.7,6.7,?,.4
+P|The Protein Works Whey 80|tpw whey eiweißpulver proteinpulver shake|377|74|Portion:30|5.4,3.6,8.5,6.8,?,.3
+P|Women's Best Micellar Casein|womens best casein eiweißpulver proteinpulver|365|85.9|Portion:30|1.2,.9,2.4,.9,?,.44
+P|Snickers HiProtein Pulver|mars whey eiweißpulver proteinpulver|404|60|Portion:35|10,6.6,15,10,?,.43
+P|Rocka Nutrition No Whey, vegan|rocka vegan eiweißpulver proteinpulver|374|69|Portion:30|5.8,1.9,8.7,1.3,6.5,3.2
+P|nutri+ Erbsen-Reisprotein|vegan eiweißpulver proteinpulver erbsenprotein|407|72|Portion:30|8.4,2.1,4.3,0,1.7,2.1
+P|N1 Erbsen-Reisprotein|vegan eiweißpulver proteinpulver erbsenprotein|416|77.3|Portion:30|8.7,2.3,3.8,.2,1,1.8
+P|Kollagenpulver|kollagen collagen eiweißpulver|360|90|Portion:10|0,0,0,0,0,.3
+P|Doppelherz Kollagenpulver|kollagen collagen|388|97|Portion:10|0,0,0,0,?,.2
+P|Olimp BCAA Xplode|bcaa aminosäuren eaa|377|51.1|Portion:10|.2,.2,0,0,0,6
+D|Müllermilch High Protein Schoko|müller proteindrink eiweißdrink shake|67|7|Flasche:400|1.8,?,5.8,5.6,?,.22
+D|Müllermilch High Protein Vanille|müller proteindrink eiweißdrink shake banane|64|6.8|Flasche:400|1.6,1.1,5.7,5.7,?,.21
+D|Milbona High Protein Drink Schoko (Lidl)|lidl proteindrink eiweißdrink shake|67|10.6|Flasche:330|.3,?,5.3,?,?,?
+D|Ehrmann High Protein Drink Chocolate|proteindrink eiweißdrink shake schoko|56|8|Flasche:250|.3,.2,5.4,?,?,?
+D|Ehrmann High Protein Drink Caffè Latte|proteindrink eiweißdrink kaffee caffe shake|54|8|Flasche:250|.1,?,5.3,5.1,?,.15
+D|Arla Protein Drink Vanille|proteindrink eiweißdrink shake|46|5.4|Flasche:500|.7,.4,4.6,4.6,?,.11
+D|Arla Protein Drink Schoko|proteindrink eiweißdrink shake kakao|45|5|Flasche:500|.6,.4,4.8,4.6,?,.17
+D|Barebells Protein Milkshake|proteindrink eiweißdrink shake|59|7.3|Flasche:330|?,?,?,3.7,?,?
+D|Alpro Protein Drink Schoko|proteindrink eiweißdrink soja vegan|69|5|Glas:250|2.8,.6,5.3,5,1.3,.16
+D|Huel Trinkmahlzeit Schokolade|mahlzeit drink vegan|80|4|Flasche:500|3.8,1,6.5,.6,1.6,.18
+D|Huel Black Edition Trinkmahlzeit|mahlzeit drink vegan|77|6.8|Flasche:500|3.3,1.1,4.5,1,1.2,.15
+D|yfood Trinkmahlzeit|mahlzeit drink|100|6|Flasche:500|4.8,?,7.4,?,1.7,.16
+R|ESN Designer Bar Fudge Brownie|proteinriegel eiweißriegel|412|31|Riegel:45|21,10,31,3.4,3.4,.49
+R|ESN Designer Bar Cinnamon Cereal|proteinriegel eiweißriegel zimt|419|30|Riegel:45|20,10,35,4.3,5.1,.45
+R|ESN Designer Bar Dark Cookie|proteinriegel eiweißriegel keks|395|28|Riegel:45|18,9.2,35,3.5,6.1,.6
+R|ESN Designer Bar Peanut Butter Pretzel|proteinriegel eiweißriegel erdnuss|387|30|Riegel:45|18,9.3,34,3.8,5.9,.93
+R|ESN Designer Bar Strawberry Yogurt|proteinriegel eiweißriegel erdbeere|413|32|Riegel:45|19,10,33,4.6,3,.49
+R|ESN Designer Bar Vegan Hazelnut Nougat|proteinriegel eiweißriegel vegan|423|22|Riegel:55|20,8.4,43,1.9,15,.53
+R|Barebells Proteinriegel Salty Caramel|proteinriegel eiweißriegel karamell|363|36|Riegel:55|14,6.6,31,2.4,6.2,1.5
+R|Snickers Protein Riegel|proteinriegel eiweißriegel erdnuss|409|21|Riegel:47|17,6.1,42,30,?,?
+R|Mars Protein Riegel|proteinriegel eiweißriegel karamell|378|20|Riegel:50|11,6.6,52,36,?,?
+R|PowerBar Protein Plus 30%|power bar proteinriegel eiweißriegel|348|31.5|Riegel:55|6.2,?,36.4,?,?,?
+R|PowerBar Protein Plus 52%|power bar proteinriegel eiweißriegel|330|52|Riegel:50|?,?,?,1.4,?,.91
+R|PowerBar Protein Plus Low Sugar|power bar proteinriegel eiweißriegel brownie|307|30|Riegel:35|9.5,4.6,27.7,3.4,14,.21
+R|Layenberger 3K Protein Bar Himbeere|proteinriegel eiweißriegel|369|31|Riegel:45|16,11,29,3.5,7.6,.61
+R|Layenberger High Protein Riegel Schoko-Nuss|proteinriegel eiweißriegel|347|45.5|Riegel:35|9.7,5,24.5,2.2,6.7,.53
+J|Ehrmann High Protein Pudding Schoko|proteinpudding eiweißpudding|76|10|Becher:200|1.5,1,5.5,4,?,?
+J|Dr. Oetker High Protein Pudding Schoko|proteinpudding eiweißpudding|79|10|halber Becher:200;Becher:400|1.6,1,6.1,4.3,?,?
+J|Ehrmann High Protein Joghurt Blaubeere|proteinjoghurt|60|10|Becher:200|.3,.2,6,?,?,?
+J|Ehrmann High Protein Skyr Vanille|proteinjoghurt|43|8.1|Portion:150;Becher:450|.1,.1,4,2,?,.1
+J|Ehrmann High Protein Skyr Erdbeere|proteinjoghurt|46|8|Becher:150|.2,.1,5,3,?,.1
+J|Müller Milchreis Protein Klassik|high protein milchreis|94|7.5|Becher:180|2.8,1.7,9.6,4.1,?,.31
+J|Müller Milchreis High Protein Schoko|high protein milchreis|95|7.5|Becher:200|2.9,1.8,9.5,4.3,?,.3
+J|Foodspring Protein Cream Haselnuss|food spring aufstrich nusscreme|530|21|Esslöffel:15|39,7.8,33,7.1,?,.22
+G|ESN Massive Weight Gainer|mass gainer masse|349|15|Portion:150|4.3,?,59.7,3.3,6.5,.4
+G|Optimum Nutrition Serious Mass|on weight gainer masse|374|14.9|Messlöffel:167;Portion:334|1.4,.5,75,6.2,0,.37
+G|PowerBar Isoactive Pulver|power bar iso drink elektrolyte sportgetränk|365|0|Portion:33|0,0,89,63,?,2.7
+G|Isostar Energy Gel|gel energiegel|317|0|Gel:35|0,0,78,49,?,.02`.split('\n').map(z=>{const [g,n,s,k,p,o,w]=z.split('|');return{m:g,n,s,k:+k,p:+p,w:nwAus(w),...(g==='D'?{u:'ml'}:{}),o:o.split(';').map(x=>{const i=x.lastIndexOf(':');return[x.slice(0,i),+x.slice(i+1)]})}});
 const esNorm=s=>String(s).toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9%]+/g,' ').trim();
-ESSEN.forEach(x=>{x.a=esNorm(x.n);x.b=' '+x.a+' '+esNorm(x.s)});
+[...ESSEN,...ESMARKE].forEach(x=>{x.a=esNorm(x.n);x.b=' '+x.a+' '+esNorm(x.s)});
 
 const ESSGROSS=`0Aal gebraten ohne Fett (Pfanne)|309|16.9|26.8,6.9,,,,.16
 6dünstet|271|13.5|24.1,6.2,,,,.17
@@ -9512,7 +9585,7 @@ const esAn=()=>!!esD().an;
 // Nährwerte eines Eintrags: selbst gespeichert, sonst aus der Liste. So haben auch ältere Einträge welche
 const nwMal=(w,f)=>w?w.map(v=>v===null||v===undefined?null:v*f):null,nwDa=w=>!!w&&w.some(v=>v!==null);
 const nwRund=w=>w.map((v,i)=>v===null?null:i===5?Math.round(v*100)/100:esR(v));
-function nwListe(x){if(!x.g)return null;const f=x.g/100,passt=y=>y.n===x.n&&Math.abs(y.k*f-x.k)<=Math.max(4,x.k*.06),y=ESSEN.find(passt)||esAlle().find(passt);return y?nwMal(y.w,f):null}
+function nwListe(x){if(!x.g)return null;const f=x.g/100,passt=y=>y.n===x.n&&Math.abs(y.k*f-x.k)<=Math.max(4,x.k*.06),y=ESSEN.find(passt)||ESMARKE.find(passt)||esAlle().find(passt);return y?nwMal(y.w,f):null}
 const nwVon=x=>nwDa(x.w)?x.w:nwListe(x);
 const nwSumme=l=>{const s=NW.map(()=>0),fehlt=new Set();for(const x of l){const w=nwVon(x);NW.forEach((_,i)=>{if(w&&w[i]!==null&&w[i]!==undefined)s[i]+=w[i];else if(x.k>0)fehlt.add(x)})}return{s,fehlt:fehlt.size}};
 const nwZahl=(v,i)=>v===null?'–':(i===5?(v<1?Math.round(v*100)/100:esR(v)):v<10?esR(v):Math.round(v)).toLocaleString('de-DE')+' g';
@@ -9540,6 +9613,7 @@ function esFinde(q,liste){
   if(!liste)for(const x of esOft())nimm(x,esNorm(x.n),' '+esNorm(x.n),1,'h');
   for(const x of esProd())nimm(x,esNorm(x.n),' '+esNorm(x.n),.8,'l');
   for(const x of ESSEN)nimm(x,x.a,x.b,0,'l');
+  for(const x of ESMARKE)nimm(x,x.a,x.b,-.05,'l');
   const G=q.trim().length>1?esAlle():[];
   for(const x of G){if(da.has(x.n))continue;let s=punkt(x.a,x.b);if(s===9&&w.every(y=>y.length>3&&x.c.includes(y)))s=3.5;if(s<9)R.push({x,s:s+1+Math.min(.9,x.a.length/150)+(/ roh\b/.test(x.b)?.3:0)+(/tiefgefroren/.test(x.a)?.8:0),art:'l'})}
   if(!R.length&&w.every(x=>x.length>3))for(const x of [...ESSEN,...G]){const s=Math.max(...w.map(y=>Math.min(9,...x.b.split(' ').filter(z=>z.length>3).map(z=>esNah(y,z)))));if(s<9)R.push({x,s:4+s,art:'l'})}
@@ -9553,7 +9627,7 @@ const esMenge=x=>{const o=x.x.o[0],n=x.g/o[1],u=x.x.u||'g';return(/^\d+ g$/.test
 function esTreffer(q,kurz_){
   const n=esNorm(q),V=[n,n.replace(/\bae/,'a').replace(/aeu/,'au').replace(/n$/,''),n.replace(/n$/,''),n.replace(/en$/,''),n.replace(/e$/,''),n.replace(/s$/,''),n.replace(/er$/,'')].filter((x,i,l)=>x.length>1&&l.indexOf(x)===i);let gut=null;
   // Ein ganzes Wort zählt mehr als ein Wortanfang: „Käse“ ist kein Käsekuchen
-  V.forEach((v,i)=>{const R=esFinde(v,1).slice(0,60).map(r=>{const a=r.x.a||esNorm(r.x.n),klein=r.x.b?!r.x.c:1;return{x:r.x,s:a===v?0:esNorm(r.x.n.split(',')[0])===v?(klein?.3:1.1):(a+' ').startsWith(v+' ')?(klein?.8:1.2):klein&&(' '+(r.x.b||a)+' ').includes(' '+v+' ')?.5:Math.max(1.3,r.s)}}).sort((a,b)=>a.s-b.s);
+  V.forEach((v,i)=>{const R=esFinde(v,1).slice(0,60).map(r=>{const a=r.x.a||esNorm(r.x.n),klein=r.x.b?!r.x.c:1;return{x:r.x,s:(r.x.m?.3:0)+(a===v?0:esNorm(r.x.n.split(',')[0])===v?(klein?.3:1.1):(a+' ').startsWith(v+' ')?(klein?.8:1.2):klein&&(' '+(r.x.b||a)+' ').includes(' '+v+' ')?.5:Math.max(1.3,r.s))}}).sort((a,b)=>a.s-b.s);
     if(R.length){const s=R[0].s+(i?.25:0)+(R[0].s>=3?2:0);if(!gut||s<gut.s)gut={s,R}}});
   if((!gut||gut.s>=3)&&!kurz_)for(const w of n.split(' ').reverse())if(w.length>3&&w!==n){const t=esTreffer(w,1);if(t.s<1.5)return{s:t.s+1.4,l:t.l}}
   return gut?{s:gut.s,l:gut.R.slice(0,6).map(r=>r.x)}:{s:9,l:[]};
@@ -9660,12 +9734,13 @@ async function esErkennen(b,dazu,signal){
     const y=R[0]||null,g=Math.round(z(x.gramm,3000))||(y?y.o[0][1]:0);return{q,x:y,g,R:R.slice(0,7)};
   }).filter(Boolean);
 }
+const ERGAENZ=['Kreatin','Omega-3','Vitamin D','Magnesium','Zink','Multivitamin','Vitamin C','Vitamin B12','Eisen','Calcium','Folsäure','Elektrolyte','BCAA','EAA','Glutamin','Beta-Alanin','Citrullin','Arginin','Taurin','L-Carnitin','Koffein','Booster','Kollagen','Probiotika','Flohsamenschalen'];
 function esBlatt(){
-  let o=0,q='',w=null,art='',hin='',zur=null,ft=null,kb=null,ab_=null,mehr=8,nr='',pk=null,smeld='',gvor=null,sieben=false,nwi=0;const M=t_=>el('p',{className:'mute',textContent:t_}),d_=()=>esIso(o);
+  let o=0,q='',w=null,art='',hin='',zur=null,ft=null,kb=null,ab_=null,mehr=8,nr='',pk=null,smeld='',gvor=null,sieben=false,nwi=0,mgr='P',mq='';const M=t_=>el('p',{className:'mute',textContent:t_}),d_=()=>esIso(o);
   const hoch=()=>{$('#dlg').scrollTop=0};
   const rein_=(xs,text)=>{const e=esNeu(),d=d_(),l=e.t[d]=e.t[d]||[];let ts=o?isoTs(d)+12*36e5:Date.now();const neu_=xs.map(x=>{while(l.some(y=>y.ts===ts))ts++;const y={ts,n:x.n,k:esR(x.k),p:esR(x.p),...(x.g?{g:Math.round(x.g)}:{}),...(x.u?{u:x.u}:{})};if(nwDa(x.w)&&!nwListe(y))y.w=nwRund(x.w);l.push(y);return y});l.sort((a,b)=>a.ts-b.ts);
     const K=Object.keys(e.t).sort();for(const k of K.slice(0,-400))delete e.t[k];save();hin=text||(xs.length>1?mehrz(xs.length,'Eintrag','Einträge')+' übernommen.':xs[0].n+' eingetragen.');zur=()=>{const L=esNeu().t[d]||[];for(const y of neu_){const i=L.findIndex(z=>z.ts===y.ts);if(i>=0)L.splice(i,1)}if(!L.length)delete esNeu().t[d];save()};q='';w=null;kb=null;art='';redraw();hoch()};
-  const waehle=(x,schon)=>{const l=esProd().find(y=>y.n===x.n)||ESSEN.find(y=>y.n===x.n)||esAlle().find(y=>y.n===x.n);
+  const waehle=(x,schon)=>{const l=esProd().find(y=>y.n===x.n)||ESSEN.find(y=>y.n===x.n)||ESMARKE.find(y=>y.n===x.n)||esAlle().find(y=>y.n===x.n);
     if(x.o){const g=x.o[0][1];w={n:x.n,k1:x.k/100,p1:x.p/100,w1:nwMal(x.w,.01),o:x.o,g,u:x.u}}
     else if(x.g)w={n:x.n,k1:x.k/x.g,p1:x.p/x.g,w1:nwMal(nwVon(x),1/x.g),o:l?l.o:[['wie zuletzt',x.g]],g:x.g,u:x.u};
     else w={n:x.n,k:x.k,p:x.p,w0:nwDa(x.w)?x.w:null,f:1};
@@ -9687,6 +9762,8 @@ function esBlatt(){
     if(art==='mahl'){mahl(d);return}
     if(art==='gest'){gestern(d);return}
     if(art==='naehr'){naehr(d);return}
+    if(art==='marke'){marken(d);return}
+    if(art==='erg'){ergaenzung(d);return}
     const l=esListe(d_()),s=esSum(l),z=e.z,gest=esListe(esIso(o-1));
     d.append(el('div',{className:'row wnav'},btn('‹',()=>{o--;hin='';zur=null;redraw()},'','Tag zurück'),el('b',{textContent:o===0?'Heute':o===-1?'Gestern':new Date(isoTs(d_())).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})}),el('button',{textContent:'›',ariaLabel:'Tag weiter',disabled:o>=0,onclick:()=>{o++;hin='';zur=null;redraw()}})));
     const ziel_=(n,v,m,u,f)=>el('span',{className:'wziel'},el('span',{},el('span',{textContent:n}),el('b',{textContent:esZ(v)+(m?' von etwa '+esZ(m):'')+' '+u})),m?el('span',{className:'spur gr'},el('span',{style:'background:'+f+';width:'+Math.min(100,v/m*100)+'%'})):'');
@@ -9696,7 +9773,7 @@ function esBlatt(){
     const an=!o&&esAnpassen();if(an)d.append(el('div',{className:'card'},el('h2',{textContent:'Ziel anpassen?'}),M('Dein Gewicht hat sich zuletzt um '+de(Math.abs(an.w))+' kg pro Woche '+(an.w>0?'nach oben':'nach unten')+' bewegt. Dazu passen etwa '+esZ(an.k)+' kcal am Tag.'),btn('Übernehmen',()=>{const E=esNeu();E.z={...E.z,k:an.k,ts:Date.now()};save();redraw()},'blue wide'),btn('So lassen',()=>{const E=esNeu();E.z={...E.z,ts:Date.now()};save();redraw()},'wide')));
     // Suche, darunter Vorschläge
     const erg=el('div',{id:'eserg'}),such=el('input',{type:'search',id:'essuche',value:q,placeholder:'z. B. 2 Brötchen mit Salami',enterKeyHint:'search',ariaLabel:'Lebensmittel suchen',autocomplete:'off',style:'width:100%;margin-top:14px',oninput(){q=this.value;mehr=8;zeig()}});
-    const zeile=(x,art_,fn)=>el('div',{className:'zeile'},el('button',{className:'massauf',onclick:()=>waehle(x)},el('b',{textContent:x.n}),el('small',{textContent:art_==='l'?(/ g$/.test(x.o[0][0])?'':x.o[0][0]+', ')+esText({g:x.o[0][1],k:x.k*x.o[0][1]/100,p:x.p*x.o[0][1]/100}):(art_==='m'?'Mahlzeit · ':'')+esText(x)})),btn('+',fn,'esplus',x.n+' gleich eintragen'));
+    const zeile=(x,art_,fn)=>el('div',{className:'zeile'},el('button',{className:'massauf',onclick:()=>waehle(x)},el('b',{textContent:x.n}),el('small',{textContent:art_==='l'?(/ g$/.test(x.o[0][0])?'':x.o[0][0]+', ')+esText({g:x.o[0][1],u:x.u,k:x.k*x.o[0][1]/100,p:x.p*x.o[0][1]/100}):(art_==='m'?'Mahlzeit · ':'')+esText(x)})),btn('+',fn,'esplus',x.n+' gleich eintragen'));
     const direkt=(x,a)=>()=>rein_([a==='l'?{n:x.n,g:x.o[0][1],k:x.k*x.o[0][1]/100,p:x.p*x.o[0][1]/100,w:nwMal(x.w,x.o[0][1]/100),u:x.u}:x]);
     const zeig=()=>{erg.textContent='';let R;
       if(q.trim()){const S=/\s/.test(q.trim())?esSatz(q):[],mehrere=S.length>1&&S.filter(x=>x.x).length>1||S.length===1&&S[0].klar&&S[0].x;R=esFinde(q);if(mehrere&&S.some(x=>!x.x)&&R.length&&R[0].s<1)S.length=0;
@@ -9707,13 +9784,14 @@ function esBlatt(){
       if(m.length||oft.length)erg.append(el('h2',{className:'titel',textContent:'Oft gegessen'}),el('div',{className:'liste'},...m.map(x=>zeile(x,'m',direkt(x,'m'))),...oft.map(x=>zeile(x,'h',direkt(x,'h')))))};
     d.append(such);
     const ein=el('input',{type:'file',accept:'image/*',hidden:true,id:'esdatei',onchange(){const f=this.files[0];this.value='';if(f)fotoStart(f)}});
-    d.append(ein,el('div',{className:'esknoepfe'},SCANWEG?btn('Barcode',()=>{art='scan';smeld='';nr='';redraw();hoch()},'blue'):'',fotoDa()?btn('Foto',()=>{if(!foto_&&!e.fok){art='fok';redraw();hoch()}else ein.click()},'blue'):el('span',{id:'esfoto0',hidden:true}),btn('Nur Zahlen',()=>{art='zahl';redraw();hoch()}),gest.length?btn(o?'Wie am Vortag':'Wie gestern',()=>{gvor=null;art='gest';redraw();hoch()}):''),erg);zeig();
+    d.append(ein,el('div',{className:'esknoepfe'},SCANWEG?btn('Barcode',()=>{art='scan';smeld='';nr='';redraw();hoch()},'blue'):'',fotoDa()?btn('Foto',()=>{if(!foto_&&!e.fok){art='fok';redraw();hoch()}else ein.click()},'blue'):el('span',{id:'esfoto0',hidden:true}),btn('Shakes und Riegel',()=>{mq='';art='marke';redraw();hoch()}),btn('Ergänzungen',()=>{art='erg';redraw();hoch()}),btn('Nur Zahlen',()=>{art='zahl';redraw();hoch()}),gest.length?btn(o?'Wie am Vortag':'Wie gestern',()=>{gvor=null;art='gest';redraw();hoch()}):''),erg);zeig();
+    if(erL().length)d.append(el('h2',{className:'titel',textContent:o?'Nahrungsergänzung an dem Tag':'Heute schon genommen?'}),erKnoepfe());
     if(l.length){
       d.append(el('h2',{className:'titel',textContent:'Eingetragen'}),el('div',{className:'liste'},...l.map(x=>el('div',{className:'zeile'},el('button',{className:'massauf',onclick:()=>waehle(x,x)},el('b',{textContent:x.n}),el('small',{textContent:esText(x)})),btn('×',()=>{const L=esNeu().t[d_()],i=L.indexOf(x);L.splice(i,1);if(!L.length)delete esNeu().t[d_()];save();hin=x.n+' gelöscht.';const dd=d_();zur=()=>{const E=esNeu();(E.t[dd]=E.t[dd]||[]).push(x);E.t[dd].sort((a,b)=>a.ts-b.ts);save()};redraw()},'weg',x.n+' löschen')))));
       if(l.length>1)d.append(btn('Als Mahlzeit merken',()=>{art='mahl';redraw();hoch()},'wide'));
     }
     const T=Array.from({length:7},(_,i)=>esSum(esListe(esIso(-1-i))).k).filter(Boolean);if(!o&&T.length>2)d.append(M('Letzte 7 Tage: im Schnitt '+esZ(T.reduce((a,b)=>a+b,0)/T.length)+' kcal, an '+T.length+' Tagen eingetragen.'));
-    d.append(el('p',{className:'mute',style:'margin-top:18px',textContent:'Nährwerte: Bundeslebensmittelschlüssel 4.0, Max Rubner-Institut, CC BY 4.0, Kalorien daraus berechnet. Einzelne Gerichte sind Richtwerte. Marken und Rezepte weichen ab.'+(SCANWEG?' Gescannte Produkte: Open Food Facts, Lizenz ODbL.':'')}));
+    d.append(el('p',{className:'mute',style:'margin-top:18px',textContent:'Nährwerte: Bundeslebensmittelschlüssel 4.0, Max Rubner-Institut, CC BY 4.0, Kalorien daraus berechnet. Einzelne Gerichte sind Richtwerte, Rezepte weichen ab. Marken: Angaben vom Etikett.'+(SCANWEG?' Gescannte Produkte: Open Food Facts, Lizenz ODbL.':'')}));
   });
   // Menge wählen
   function menge(d){
@@ -9728,7 +9806,28 @@ function esBlatt(){
     }
     zeig();C.append(nt);d.append(C);if(w.pruef)d.append(el('div',{className:'card',id:'espruef'},el('p',{className:w.komisch?'warm':'mute',style:'margin:0 0 10px',textContent:(w.komisch?'Diese Werte passen nicht gut zusammen. Bitte vergleich sie mit der Packung: ':w.pruef===2?'Zuletzt so gespeichert: ':'Stimmt das mit der Packung? ')+esR(w.k1*100).toLocaleString('de-DE')+' kcal und '+esR(w.p1*100).toLocaleString('de-DE')+' g Eiweiß je 100 '+U}),btn('Werte ändern',()=>{pk={c:w.code,n:w.n,k:esR(w.k1*100),p:esR(w.p1*100),w:nwMal(w.w1,100),o:w.o,u:w.u};w=null;art='pack';redraw();hoch()},'wide')));
     if(w.kb){const it=w.kb;d.append(btn('Fertig',()=>{if(!(w.g>0))return;it.g=Math.round(w.g);w=null;redraw();hoch()},'blue wide'));anders(d,it);return}
-    d.append(btn(w.alt?'Ändern':'Eintragen',()=>{if(!w.f&&!(w.g>0))return;const x=w.f?{n:w.n,k:w.k,p:w.p,w:nwMal(w.w0,w.f)}:{n:w.n,g:w.g,k:w.g*w.k1,p:w.g*w.p1,w:nwMal(w.w1,w.g),...(w.u?{u:w.u}:{})};if(w.code){const B=esNeu();B.b=B.b||{};B.b[w.code]={n:w.n,k:esR(w.k1*100),p:esR(w.p1*100),...(nwDa(w.w1)?{w:nwRund(nwMal(w.w1,100))}:{}),o:w.o,...(w.u?{u:w.u}:{}),ts:Date.now()};const K=Object.keys(B.b);if(K.length>300)delete B.b[K.sort((a,b)=>B.b[a].ts-B.b[b].ts)[0]]}if(w.alt){const L=esNeu().t[d_()]||[],y=L.find(z=>z.ts===w.alt.ts);if(y){Object.assign(y,{k:esR(x.k),p:esR(x.p),...(x.g?{g:Math.round(x.g)}:{})});delete y.w;if(nwDa(x.w)&&!nwListe(y))y.w=nwRund(x.w);save()}w=null;hin='Geändert.';zur=null;redraw();hoch()}else rein_([x])},'blue wide'),btn('Zurück',()=>{w=null;art='';redraw()},'wide'));
+    d.append(btn(w.alt?'Ändern':'Eintragen',()=>{if(!w.f&&!(w.g>0))return;const x=w.f?{n:w.n,k:w.k,p:w.p,w:nwMal(w.w0,w.f)}:{n:w.n,g:w.g,k:w.g*w.k1,p:w.g*w.p1,w:nwMal(w.w1,w.g),...(w.u?{u:w.u}:{})};if(w.code){const B=esNeu();B.b=B.b||{};B.b[w.code]={n:w.n,k:esR(w.k1*100),p:esR(w.p1*100),...(nwDa(w.w1)?{w:nwRund(nwMal(w.w1,100))}:{}),o:w.o,...(w.u?{u:w.u}:{}),ts:Date.now()};const K=Object.keys(B.b);if(K.length>300)delete B.b[K.sort((a,b)=>B.b[a].ts-B.b[b].ts)[0]]}if(w.alt){const L=esNeu().t[d_()]||[],y=L.find(z=>z.ts===w.alt.ts);if(y){Object.assign(y,{k:esR(x.k),p:esR(x.p),...(x.g?{g:Math.round(x.g)}:{})});delete y.w;if(nwDa(x.w)&&!nwListe(y))y.w=nwRund(x.w);save()}w=null;hin='Geändert.';zur=null;redraw();hoch()}else rein_([x])},'blue wide'),btn('Zurück',()=>{w=null;if(art!=='marke')art='';redraw()},'wide'));
+  }
+  // Marken zum Blättern
+  function marken(d){
+    const G=[['P','Pulver'],['D','Drinks'],['R','Riegel'],['J','Pudding, Skyr'],['G','Energie, Gainer']],L=el('div',{id:'esmarken'}),box=el('div',{className:'eswahl',id:'esmgr',style:'margin-top:10px'},...G.map(([k,n])=>btn(n,()=>{mgr=k;mq='';redraw()},k===mgr&&!mq?'blue':'')));
+    const zeig=()=>{const w_=esNorm(mq).split(' ').filter(Boolean),R=ESMARKE.filter(x=>w_.length?w_.every(y=>x.b.includes(y)):x.m===mgr).slice().sort((a,b)=>a.n.localeCompare(b.n,'de'));L.textContent='';
+      L.append(R.length?el('div',{className:'liste',style:'margin-top:10px'},...R.map(x=>el('div',{className:'zeile'},el('button',{className:'massauf',onclick:()=>waehle(x)},el('b',{textContent:x.n}),el('small',{textContent:x.o[0][0]+', '+esText({g:x.o[0][1],u:x.u,k:x.k*x.o[0][1]/100,p:x.p*x.o[0][1]/100})})),btn('+',()=>rein_([{n:x.n,g:x.o[0][1],k:x.k*x.o[0][1]/100,p:x.p*x.o[0][1]/100,w:nwMal(x.w,x.o[0][1]/100),u:x.u}]),'esplus',x.n+' gleich eintragen')))):M('Diese Marke steht noch nicht in der Liste.'))};
+    d.append(el('h2',{className:'titel',textContent:'Shakes und Riegel'}),el('input',{type:'search',placeholder:'Marke suchen, z. B. ESN',ariaLabel:'Marke suchen',autocomplete:'off',id:'esmq',value:mq,style:'width:100%',oninput(){mq=this.value;zeig();[...box.children].forEach((b,i)=>b.classList.toggle('blue',!mq.trim()&&G[i][0]===mgr))}}),box,L,
+      M('Dein Produkt fehlt? '+(SCANWEG?'Scann den Strichcode. ':'')+'Mit „Selbst eintragen“ merkst du es dir von der Packung.'),SCANWEG?btn('Barcode scannen',()=>{art='scan';smeld='';nr='';redraw();hoch()},'blue wide'):'',btn('Selbst eintragen',()=>{pk={c:'eigen'+Date.now(),n:mq.trim(),k:'',p:'',t:''};art='pack';redraw();hoch()},'wide'),
+      M('Die Werte stammen von Etiketten, die Händler und Hersteller zeigen. Je nach Sorte weichen sie etwas ab.'),btn('Zurück',()=>{art='';redraw();hoch()},'wide'));zeig();
+  }
+  // Nahrungsergänzung: selbst gewählt, zum Abhaken. Eine Menge schlägt die App nicht vor
+  function erNeu(){const e=esNeu();e.s=e.s||{l:[],t:{}};return e.s}
+  function erL(){const s=esD().s;return s&&s.l||[]}
+  function erDa(){const s=esD().s;return s&&s.t&&s.t[d_()]||[]}
+  function erKnoepfe(){return el('div',{className:'eswahl',id:'eserk'},...erL().map(x=>{const an=erDa().includes(x.n),b=btn((an?'✓ ':'')+x.n,()=>{const s=erNeu(),k=d_(),t=(s.t[k]||[]).filter(n=>n!==x.n);if(!an)t.push(x.n);if(t.length)s.t[k]=t;else delete s.t[k];for(const y of Object.keys(s.t).sort().slice(0,-400))delete s.t[y];save();redraw()},an?'blue':'');b.setAttribute('aria-pressed',an);if(x.m)b.append(el('small',{textContent:x.m}));return b}))}
+  function ergaenzung(d){
+    const n=el('input',{placeholder:'Name, z. B. Kreatin',ariaLabel:'Name',maxLength:40,id:'ern'}),m=el('input',{placeholder:'Menge laut Packung, freiwillig',ariaLabel:'Menge laut Packung',maxLength:30,id:'erm'}),err=el('p',{className:'mute',role:'status'}),L=erL(),frei=ERGAENZ.filter(x=>!L.some(y=>y.n===x));
+    if(L.length)d.append(el('h2',{className:'titel',textContent:'Deine Liste'}),el('div',{className:'liste'},...L.map(x=>el('div',{className:'zeile'},el('span',{className:'name'},x.n,x.m?el('small',{textContent:x.m}):''),btn('×',()=>{const s=erNeu();s.l=s.l.filter(y=>y!==x);save();redraw()},'weg',x.n+' entfernen')))));
+    d.append(el('div',{className:'card',style:'margin-top:14px'},el('h2',{textContent:L.length?'Noch etwas?':'Was nimmst du?'}),M('Such dir etwas aus oder schreib es selbst dazu. Auf der Essen-Seite hakst du es dann jeden Tag ab.'),el('div',{style:'display:grid;gap:8px;margin-top:8px'},n,m),err,btn('Hinzufügen',()=>{const N=n.value.trim();if(!N){err.textContent='Bitte einen Namen eintragen.';return}if(L.some(y=>y.n.toLowerCase()===N.toLowerCase())){err.textContent='Das steht schon in deiner Liste.';return}if(L.length>=25){err.textContent='Mehr als 25 passen nicht in die Liste.';return}erNeu().l.push({n:N,...(m.value.trim()?{m:m.value.trim()}:{})});save();redraw()},'blue wide')),
+      el('div',{className:'eswahl',id:'erw',style:'margin-top:12px'},...frei.map(x=>btn(x,()=>{n.value=x;hoch();m.focus()}))));
+    d.append(M('Nimm höchstens so viel, wie auf der Packung steht. Nimmst du Medikamente, bist du krank oder schwanger, frag vorher in der Apotheke oder Arztpraxis.'),el('p',{className:'mute'},el('a',{href:'https://www.verbraucherzentrale.de/wissen/lebensmittel/nahrungsergaenzungsmittel/substanzen-fuer-sporttreibende-das-sollten-sie-darueber-wissen-7513',target:'_blank',rel:'noopener',className:'quelle',textContent:'Was davon beim Sport wirklich hilft (Verbraucherzentrale)'})),M('Shakes, Gainer und Riegel haben Kalorien. Trag sie unter „Shakes und Riegel“ ein.'),btn('Zurück',()=>{art='';redraw();hoch()},'wide'));
   }
   // Freiwillige Felder für die übrigen Nährwerte
   function nwFelder(w,je){
