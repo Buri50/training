@@ -425,7 +425,7 @@ function abgleich(c,l){
   if((l.ts||0)<=(b.ts||0))return{d:c};if(c.ts===b.ts)return{d:l,neu:true};
   const d=mische(b,l,c);d.ts=Math.max(Date.now(),(l.ts||0)+1,(c.ts||0)+1);return{d,neu:true};
 }
-function sichereLokal(){const s=JSON.stringify(data);try{localStorage.setItem(lsKey(),s)}catch(e){try{localStorage.removeItem(lsKey()+'_s');localStorage.setItem(lsKey(),s)}catch(x){if(!ref)$('#status').textContent='Speicher voll: Bitte eigene Fotos löschen.'}}}
+function sichereLokal(){let erst=false;try{erst=aktiv==='ich'&&localStorage.getItem(lsKey())===null}catch(e){}if(erst)zaehle('neu');const s=JSON.stringify(data);try{localStorage.setItem(lsKey(),s)}catch(e){try{localStorage.removeItem(lsKey()+'_s');localStorage.setItem(lsKey(),s)}catch(x){if(!ref)$('#status').textContent='Speicher voll: Bitte eigene Fotos löschen.'}}}
 function save(){
   if(!ready)return;data.ts=Math.max(Date.now(),(data.ts||0)+1);unsaved=true;sichereLokal();
   clearTimeout(t);t=setTimeout(push,600);
@@ -10414,9 +10414,19 @@ function esBlatt(){redraw=null;if($('#dlg').open)$('#dlg').close();ess=null;page
 function stilWahl(){return el('div',{},el('div',{className:'card'},el('h2',{textContent:'Körper bei Fortschritt'}),koerperWahl()),el('div',{className:'card'},el('h2',{textContent:'Essen mitzählen'}),umschalter([[true,'An'],[false,'Aus']],esAn(),v=>{if(v){redraw=null;$('#dlg').close();esBlatt()}else{const E=esNeu();delete E.an;E.weg=1;save();redraw()}},'Essen mitzählen')),pausKarte(),navigator.wakeLock?el('div',{className:'card'},el('h2',{textContent:'Bildschirm im Training anlassen'}),umschalter([[true,'An'],[false,'Aus']],wachAn(),v=>{try{localStorage.setItem('wach',v?'1':'0')}catch(e){}redraw()},'Bildschirm im Training anlassen')):'',el('div',{className:'card'},el('h2',{textContent:'Aussehen'}),umschalter([['z','Dunkel'],['hell','Hell'],['auto','Wie Handy']],stil,v=>{stil=v;try{localStorage.setItem('stil',v)}catch(e){}stilSetzen();redraw()},'Aussehen')),el('div',{className:'card'},el('h2',{textContent:'Daten sichern'}),el('p',{className:'mute',textContent:data.v2&&data.v2.sich?'Zuletzt am '+kurz(tsOf(data.v2.sich)):'Alle Einträge als Datei speichern oder wieder laden.'}),btn('Sicherung öffnen',()=>{smsg='';neu=null;sheet(profile.l.length>1?'Sicherung '+pName():'Sicherung',sicherung)},'wide')))}
 // Als App aufs Handy: Android fragt selbst, auf dem iPhone geht es über Teilen
 if(/Android/.test(navigator.userAgent))document.documentElement.classList.add('android');
+const ZAEHL='https://abacus.jasoncameron.dev/',ZRAUM='/buri50.github.io-training/',zaehlAus=()=>{try{return localStorage.getItem('zaehl')==='0'}catch(e){return false}},
+  zaehlRuf=(was,k)=>fetch(ZAEHL+was+ZRAUM+k,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'}),
+  zaehle=k=>{if(location.hostname==='buri50.github.io'&&navigator.onLine!==false&&!navigator.webdriver&&!zaehlAus())zaehlRuf('hit',k).catch(()=>{})},
+  zaehlWert=async k=>{const r=await zaehlRuf('get',k);if(r.status===404)return 0;if(!r.ok)throw Error();return+(await r.json()).value||0};
+function zaehlTeil(){
+  const aus=el('p',{className:'mute',role:'status',id:'zaehlwert'}),k=btn('',()=>{try{zaehlAus()?localStorage.removeItem('zaehl'):localStorage.setItem('zaehl','0')}catch(e){}t()},'wide'),t=()=>k.textContent=zaehlAus()?'Nicht mitgezählt. Wieder mitzählen':'Mich nicht mitzählen';t();k.id='zaehlknopf';
+  return el('div',{},btn('Zahlen ansehen',async()=>{aus.textContent='Lade die Zahlen …';try{const T=await Promise.all(Array.from({length:7},(_,i)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-i);return zaehlWert('tag-'+isoTag(d))})),[g,n]=await Promise.all([zaehlWert('gesamt'),zaehlWert('neu')]),z=v=>v.toLocaleString('de-DE');
+    aus.replaceChildren(...[['Neue Handys seit dem Start',n],['Heute geöffnet',T[0]],['Letzte 7 Tage geöffnet',T.reduce((a,b)=>a+b,0)],['Insgesamt geöffnet',g]].map(([a,b])=>el('span',{style:'display:flex;justify-content:space-between;gap:12px;padding:6px 0'},el('span',{textContent:a}),el('b',{textContent:z(b)}))))}catch(e){aus.textContent='Die Zahlen sind gerade nicht erreichbar. Versuch es später noch einmal.'}},'blue wide'),aus,k);
+}
 const alsApp=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true,istIos=/iPhone|iPad|iPod/.test(navigator.userAgent),istAndroid=/Android/.test(navigator.userAgent);let frage=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();frage=e;if(ready&&page===0&&!$('#dlg').open)render()});addEventListener('appinstalled',()=>{frage=null;if(ready)render()});
 if('serviceWorker'in navigator&&/^http/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+setTimeout(()=>{zaehle('tag-'+isoTag(new Date()));zaehle('gesamt')},3000);
 if(navigator.storage&&navigator.storage.persist&&alsApp())navigator.storage.persist().catch(()=>{});
 function installKarte(){
   let zu;try{zu=localStorage.getItem('inst')}catch(e){}if(alsApp()||zu||!(istIos||istAndroid))return'';
@@ -10437,7 +10447,8 @@ function einstellungen(){
 function rechtliches(){
   const K=(t_,...p)=>el('div',{className:'card'},el('h2',{textContent:t_}),...p.map(x=>typeof x==='string'?el('p',{className:'mute',textContent:x}):x));
   sheet('Datenschutz und Quellen',d=>d.append(
-    K('Deine Daten bleiben bei dir','Trainings, Pläne, Gewicht und Maße speichert die App nur auf diesem Handy. Es gibt kein Konto, keine Werbung und keine Auswertung. Der Betreiber der App bekommt nichts davon.','Löschst du die App, sind die Daten weg. Mach vorher unter „Daten sichern“ eine Sicherung.'),
+    K('Deine Daten bleiben bei dir','Trainings, Pläne, Gewicht und Maße speichert die App nur auf diesem Handy. Es gibt kein Konto, keine Werbung und keine Auswertung deiner Einträge. Der Betreiber der App bekommt nichts davon.','Löschst du die App, sind die Daten weg. Mach vorher unter „Daten sichern“ eine Sicherung.'),
+    K('Zähler','Damit klar ist, wie viele die App nutzen, zählt ein kleiner Dienst namens Abacus mit: jedes Öffnen und jedes neue Handy einmal. Es geht nur eine Zahl hoch. Deine Einträge gehen nicht mit, und es werden keine Cookies gesetzt. Der Dienst sieht dabei wie jede Internetseite deine Internet-Adresse und die Art deines Browsers.',zaehlTeil()),
     K('Standort','Zeichnest du eine Strecke auf, nutzt die App deinen Standort. Auch die Strecke bleibt auf dem Handy.'),
     SCANWEG?K('Barcode und Suche im Internet','Scannst du eine Packung, liest dein Handy den Strichcode selbst. Nur die Nummer geht an die offene Produktliste Open Food Facts, die dabei wie jede Internetseite deine Internet-Adresse sieht. Tippst du beim Essen auf „Im Internet suchen“, geht genauso nur dein Suchwort dorthin. Die Produktdaten stehen unter der Lizenz ODbL.',el('a',{href:'https://de.openfoodfacts.org',target:'_blank',rel:'noopener',className:'quelle',textContent:'Open Food Facts'})):'',
     K('Videos','Tippst du auf „Videos auf YouTube“, öffnet sich YouTube. Dort gelten die Regeln von Google.'),
