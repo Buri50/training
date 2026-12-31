@@ -324,7 +324,7 @@ body:not(.mitleiste) main{padding-bottom:calc(120px + env(safe-area-inset-bottom
 @media(max-width:374px){.essen8 .drei7{gap:8px}.essen8 .e8g{font-size:1.8rem}}
 button.wide:disabled{opacity:.45}
 b,strong{font-weight:600}
-#esmarken .massauf,#eserg .massauf,#esmarken .massauf b,#eserg .massauf b{white-space:normal;overflow-wrap:break-word;line-height:1.3}#view #essumme>small{display:block;color:#3b4d57!important;margin-top:8px}#esnetz .massauf,#esnetz .massauf b{white-space:normal;overflow-wrap:break-word;line-height:1.3}#esnetz{margin-top:10px}</style></head><body>
+#esmarken .massauf,#eserg .massauf,#esmarken .massauf b,#eserg .massauf b{white-space:normal;overflow-wrap:break-word;line-height:1.3}#view #essumme>small{display:block;color:#3b4d57!important;margin-top:8px}#esnetz .massauf,#esnetz .massauf b{white-space:normal;overflow-wrap:break-word;line-height:1.3}#esnetz{margin-top:10px}.plo{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.plz+.plz{margin-top:16px}.plz .spur{display:block;margin-top:7px}.plz .plh>span{opacity:.55}.plt{margin-top:10px;align-items:center}.plt button{min-width:52px}.plt span{min-width:84px;text-align:center}.plm h2{margin:4px 0 8px}.plm ul,.pltip{list-style:none;margin:0;padding:0}.plm li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid rgba(128,150,160,.28)}.plm li span:last-child{white-space:nowrap}.plm .row{margin-top:12px}.plm .row button{flex:1}.pltip li{padding:9px 0;line-height:1.4}.pltip li+li{border-top:1px solid rgba(128,150,160,.28)}.plnie{display:flex;flex-wrap:wrap;gap:8px}.plnie button{padding:10px 16px}.plnie .an{text-decoration:line-through;background:#daeefb!important;color:#17262e!important}#plpasst .massauf b{white-space:normal}#plfehlt{margin:0 4px 10px}#plkopf .nwl{margin-top:14px}#plkopf .nwl button{color:#1d272c!important;border-bottom:1px solid #1d272c66;border-radius:0;padding:4px 0;min-height:36px;box-shadow:none!important}</style></head><body>
 <main><div class="oben"><h1 id="title">Laden …</h1><button id="profil"></button></div><p class="mute" id="status" role="status"></p><div id="view"></div></main>
 <div id="bar" hidden><span id="time">0:00</span><button id="watch">Stopp</button><button id="less" aria-label="Pause kürzer">−15</button><button id="more" aria-label="Pause länger">+15</button><button id="rest">Stopp</button><button id="barzu" aria-label="Zeit schließen">×</button></div>
 <nav id="nav"></nav><dialog id="dlg"></dialog>
@@ -10097,6 +10097,70 @@ async function esErkennen(b,dazu,signal){
   }).filter(Boolean);
 }
 const ERGAENZ=['Kreatin','Omega-3','Vitamin D','Magnesium','Zink','Multivitamin','Vitamin C','Vitamin B12','Eisen','Calcium','Folsäure','Elektrolyte','BCAA','EAA','Glutamin','Beta-Alanin','Citrullin','Arginin','Taurin','L-Carnitin','Koffein','Booster','Kollagen','Probiotika','Flohsamenschalen'];
+
+const PLNIE=[['F','Fleisch'],['I','Fisch'],['M','Milch'],['E','Ei'],['N','Nüsse'],['G','Gluten'],['J','Soja']];
+const PLIN={'Haferflocken':'G','Müsli':'GN','Vollkornbrot':'G','Vollkornbrötchen':'G','Nudeln, gekocht':'G','Vollkornnudeln, gekocht':'G','Couscous, gekocht':'G','Wrap':'G','Magerquark':'M','Skyr':'M','Naturjoghurt 1,5 %':'M','Körniger Frischkäse':'M','Milch 1,5 %':'M','Gouda':'M','Feta':'M','Eiweißpulver (Whey)':'M','Ei':'E','Hähnchenbrust, gebraten':'F','Putenbrust, gebraten':'F','Putenbrust-Aufschnitt':'F','Rinderhack, gebraten':'F','Rindersteak, gebraten':'F','Lachs, gebraten':'I','Seelachs, gebraten':'I','Thunfisch in Wasser':'I','Tofu':'J','Sojadrink':'J','Mandeln':'N','Walnüsse':'N','Erdnussbutter':'N'};
+// Je Zutat: Name, Gramm, Schritt, Aufgabe. p liefert Eiweiß, k Energie, leer bleibt gleich
+const PLMAHL={
+f:[['Haferflocken mit Quark und Beeren',[['Haferflocken',60,10,'k'],['Magerquark',200,50,'p'],['Heidelbeeren',125,0],['Milch 1,5 %',150,0],['Mandeln',15,0]]],
+['Brot mit Ei und Käse',[['Vollkornbrot',100,50,'k'],['Ei',100,50,'p'],['Gouda',30,0],['Tomate',80,0],['Orange',160,0]]],
+['Müsli mit Skyr und Banane',[['Müsli',60,10,'k'],['Skyr',200,50,'p'],['Banane',120,0]]],
+['Haferbrei mit Sojadrink und Banane',[['Haferflocken',70,10,'k'],['Sojadrink',300,50,'p'],['Banane',120,0],['Walnüsse',15,0]]],
+['Brötchen mit Putenbrust',[['Vollkornbrötchen',65,65,'k'],['Putenbrust-Aufschnitt',60,15,'p'],['Paprika',75,0],['Apfel',125,0]]],
+['Rührei mit Kartoffeln',[['Kartoffeln, gekocht',200,50,'k'],['Ei',150,50,'p'],['Paprika',100,0],['Rapsöl',10,0],['Orange',160,0]]],
+['Banane mit Erdnussbutter und Reiswaffeln',[['Reiswaffel',40,8,'k'],['Erdnussbutter',30,10,'p'],['Banane',120,0]]],
+['Tofu-Pfanne mit Kartoffeln',[['Kartoffeln, gekocht',200,50,'k'],['Tofu',150,30,'p'],['Spinat',100,0],['Rapsöl',10,0]]],
+['Kichererbsen mit Kartoffeln und Spinat',[['Kartoffeln, gekocht',200,50,'k'],['Kichererbsen, gekocht',150,30,'p'],['Spinat',100,0],['Olivenöl',10,0],['Apfel',125,0]]]],
+m:[['Hähnchen mit Reis und Brokkoli',[['Reis, gekocht',200,20,'k'],['Hähnchenbrust, gebraten',150,10,'p'],['Brokkoli, gekocht',200,0],['Rapsöl',10,0]]],
+['Nudeln mit Rinderhack',[['Vollkornnudeln, gekocht',220,20,'k'],['Rinderhack, gebraten',110,10,'p'],['Tomate',160,0],['Möhre',80,0]]],
+['Lachs mit Kartoffeln und Spinat',[['Kartoffeln, gekocht',250,50,'k'],['Lachs, gebraten',150,10,'p'],['Spinat',150,0]]],
+['Linsen mit Reis und Paprika',[['Reis, gekocht',180,20,'k'],['Linsen, gekocht',220,20,'p'],['Paprika',150,0],['Olivenöl',10,0]]],
+['Tofu mit Reis und Brokkoli',[['Reis, gekocht',200,20,'k'],['Tofu',180,30,'p'],['Brokkoli, gekocht',200,0],['Rapsöl',10,0]]],
+['Steak mit Süßkartoffel und Salat',[['Süßkartoffel, gekocht',250,50,'k'],['Rindersteak, gebraten',160,10,'p'],['Blattsalat',60,0],['Olivenöl',10,0]]],
+['Couscous mit Putenbrust und Gemüse',[['Couscous, gekocht',200,20,'k'],['Putenbrust, gebraten',140,10,'p'],['Paprika',150,0],['Olivenöl',10,0]]]],
+s:[['Skyr mit Banane und Mandeln',[['Skyr',150,50,'p'],['Banane',120,0],['Mandeln',20,10,'k']]],
+['Quark mit Beeren und Honig',[['Magerquark',150,50,'p'],['Himbeeren',125,0],['Honig',10,0],['Haferflocken',20,10,'k']]],
+['Eiweißshake mit Banane',[['Eiweißpulver (Whey)',30,5,'p'],['Milch 1,5 %',250,50,'k'],['Banane',120,0]]],
+['Apfel mit Walnüssen und Sojadrink',[['Sojadrink',250,50,'p'],['Apfel',125,0],['Walnüsse',20,10,'k']]],
+['Reiswaffeln mit Hummus',[['Reiswaffel',24,8,'k'],['Hummus',50,25,'p'],['Möhre',160,0]]],
+['Brot mit Frischkäse',[['Vollkornbrot',50,50,'k'],['Körniger Frischkäse',100,50,'p'],['Gurke',100,0]]]],
+a:[['Brot mit körnigem Frischkäse und Pute',[['Vollkornbrot',100,50,'k'],['Körniger Frischkäse',150,50,'p'],['Putenbrust-Aufschnitt',45,0],['Gurke',100,0],['Tomate',80,0]]],
+['Wrap mit Hähnchen und Salat',[['Wrap',124,62,'k'],['Hähnchenbrust, gebraten',120,10,'p'],['Blattsalat',60,0],['Paprika',75,0],['Avocado',75,0]]],
+['Kartoffeln mit Quark',[['Kartoffeln, gekocht',250,50,'k'],['Magerquark',250,50,'p'],['Rapsöl',10,0],['Gurke',150,0]]],
+['Kidneybohnen mit Mais und Reis',[['Reis, gekocht',180,20,'k'],['Kidneybohnen, gekocht',200,20,'p'],['Mais',80,0],['Paprika',150,0],['Avocado',75,0]]],
+['Thunfisch-Salat mit Brot',[['Vollkornbrot',100,50,'k'],['Thunfisch in Wasser',140,10,'p'],['Blattsalat',60,0],['Tomate',160,0],['Olivenöl',10,0]]],
+['Ei mit Bratgemüse und Brot',[['Vollkornbrot',100,50,'k'],['Ei',150,50,'p'],['Brokkoli, gekocht',150,0],['Paprika',75,0]]],
+['Seelachs mit Kartoffeln und Erbsen',[['Kartoffeln, gekocht',250,50,'k'],['Seelachs, gebraten',180,10,'p'],['Erbsen',150,0],['Rapsöl',10,0]]],
+['Tofu mit Quinoa und Spinat',[['Quinoa, gekocht',200,20,'k'],['Tofu',180,30,'p'],['Spinat',150,0],['Olivenöl',10,0]]]]};
+const PLTEIL=[['f','Frühstück',.26],['m','Mittag',.31],['s','Zwischendurch',.14],['a','Abend',.29]];
+// Damit lässt sich ein großer Bedarf füllen, wenn die Portionen sonst zu riesig würden
+const PLDAZU=[['Milch 1,5 %',300],['Banane',120],['Walnüsse',30],['Vollkornbrot',50],['Apfel',200],['Mandeln',30],['Orangensaft',200],['Datteln, getrocknet',40]];
+const plX=n=>ESSEN.find(x=>x.n===n),plNie=()=>Array.isArray(esD().nie)?esD().nie:[],plOk=n=>!plNie().some(c=>(PLIN[n]||'').includes(c));
+const plTeil=(n,g)=>{const x=plX(n);return{n,g,k:x.k*g/100,p:x.p*g/100,w:nwMal(x.w,g/100),u:x.u}};
+const PLMZ={Scheibe:'Scheiben',Glas:'Gläser',Becher:'Becher',Stück:'Stück'};
+const plGm=t=>{const x=plX(t.n),o=x.o.find(o=>PLMZ[o[0]]),z=o&&t.g/o[1];return z&&Number.isInteger(z)&&z<=8&&!/^(Glas|Becher)$/.test(o[0])?z+' '+(z>1?PLMZ[o[0]]:o[0])+(x.u==='ml'?'':' ('+t.g+' g)'):esGm(t.g,x.u)};
+function plMahl(m,zk,zp,f_){
+  // Fett- und zuckerreiche Zutaten wachsen mit dem Ziel mit, Obst und Gemüse bleiben
+  const z=m[1].map(([n,g,s,a])=>{const X=plX(n),fest=!a&&X.k>120;if(fest)g=Math.max(5,Math.round(g*f_/5)*5);return{n,g,s,a,b:a==='k'?g*f_:a?g*Math.max(f_,.8):g}}),x=t=>plX(t.n),su=f=>z.reduce((s,t)=>s+x(t)[f]*t.g/100,0),stell=(a,f,soll)=>{const t=z.find(t=>t.a===a);if(!t)return;const v=t.g+(soll-su(f))/x(t)[f]*100;t.g=Math.round(Math.min(t.b*1.8,Math.max(t.b*.4,v))/t.s)*t.s||t.s};
+  for(let i=0;i<3;i++){stell('p','p',zp);stell('k','k',zk)}return z.map(t=>plTeil(t.n,t.g));
+}
+const plHaupt=m=>m[1].filter(t=>t[3]).map(t=>t[0].split(',')[0].replace(/^Vollkorn/,'')),plFrei=c=>PLMAHL[c].filter(m=>m[1].every(t=>plOk(t[0])));
+// Die nächste Idee, die nicht dieselben Hauptzutaten hat wie die anderen Mahlzeiten
+const plNaechste=(L,ab,da)=>{for(let j=0;j<L.length;j++){const m=L[(ab+j)%L.length];if(!plHaupt(m).some(n=>da.includes(n)))return m}return L[ab%L.length]};
+function plTag(iso){
+  const e=esD(),z=e.z,W=istO(e.pl)&&e.pl.d===iso&&istO(e.pl.w)?e.pl.w:{},wahl=c=>plFrei(c).find(m=>m[0]===W[c]),da=PLTEIL.flatMap(([c])=>{const m=wahl(c);return m?plHaupt(m):[]}),tag=Math.floor(isoTs(iso)/TAG+.5),R=[],f_=Math.min(1.6,Math.max(.6,z.k/2700));let rk=z.k,rp=z.p,rest=1;
+  PLTEIL.forEach(([c,name,an],i)=>{const L=plFrei(c);if(!L.length)return;const m=wahl(c)||plNaechste(L,tag+i,da);da.push(...plHaupt(m));const T=plMahl(m,rk*an/rest,rp*an/rest,f_),s=esSum(T);R.push({c,name,titel:m[0],T,viele:L.length});rk-=s.k;rp-=s.p;rest-=an});
+  const x_=n=>PLIN[n]==='N',D=PLDAZU.filter(x=>plOk(x[0]));for(let i=0,n=0;rk>120&&n<7&&i<D.length;i++){const t=plTeil(...D[(i+tag)%D.length]);const M_=R.map((_,j)=>R[(2+n+j)%R.length]).find(m=>!m.T.some(y=>y.n===t.n||x_(y.n)&&x_(t.n)));if(M_&&t.k<=rk+60){M_.T.push(t);rk-=t.k;n++}}
+  return R;
+}
+const PLGUT=[['Magerquark',250],['Hähnchenbrust, gebraten',150],['Skyr',150],['Tofu',120],['Körniger Frischkäse',200],['Thunfisch in Wasser',140],['Linsen, gekocht',200],['Eiweißpulver (Whey)',30],['Ei',100],['Lachs, gebraten',150],['Putenbrust, gebraten',150],['Kidneybohnen, gekocht',200],['Sojadrink',250]];
+const PLEN=[['Banane',120],['Haferflocken',50],['Reis, gekocht',180],['Mandeln',30],['Vollkornbrot',100],['Kartoffeln, gekocht',200],['Avocado',75],['Walnüsse',30],['Apfel',200],['Vollkornnudeln, gekocht',200]];
+// Was heute noch gut passt: erst Eiweiß, dann Energie. Nie mehr, als noch ins Ziel passt
+function plPasst(s,z,schon){
+  const rk=z.k-s.k,rp=z.p-s.p;if(rk<80)return[];const t=Math.floor(heute0()/TAG),dreh=L=>L.map((_,i)=>L[(i+t)%L.length]),f=L=>dreh(L).filter(x=>plOk(x[0])&&!schon.has(x[0])).map(x=>plTeil(...x)).filter(x=>x.k<=rk+30);
+  const E=rp>12?f(PLGUT):[],K=f(PLEN);return[...E.slice(0,rp>40?2:1),...K,...E.slice(2)].slice(0,3);
+}
+const PLNAME={auf:['Dein Aufbau','Aufbauen'],ab:['Dein Abnehmen','Abnehmen'],halt:['Dein Essen','Halten']},plZiel=()=>{const p=esD().pr;return p&&PLNAME[p.z]?p.z:'halt'};
 // Der Bereich Essen. Alle Schritte laufen auf der Seite selbst
 function esBau(){
   const wer=aktiv;let o=0,q='',w=null,art='',hin='',zur=null,ft=null,kb=null,ab_=null,mehr=8,nr='',netz=null,nab=null,pk=null,smeld='',gvor=null,sieben=false,nwi=0,mgr='P',mq='',msup=false;const M=t_=>el('p',{className:'mute',textContent:t_}),d_=()=>esIso(o);
@@ -10128,6 +10192,7 @@ function esBau(){
     if(art==='mahl'){mahl(d);return}
     if(art==='gest'){gestern(d);return}
     if(art==='naehr'){naehr(d);return}
+    if(art==='plan'&&e.z){plan(d);return}
     if(art==='marke'){marken(d);return}
     if(art==='erg'){ergaenzung(d);return}
     const l=esListe(d_()),s=esSum(l),z=e.z,gest=esListe(esIso(o-1)),nw=nwSumme(l),zf=z&&z.k*.3/9,zk=z&&Math.max(0,(z.k-z.p*4-z.k*.3)/4),voll=z&&s.k>=z.k;
@@ -10164,6 +10229,10 @@ function esBau(){
     d.append(such,ein,fotoDa()?'':el('span',{id:'esfoto0',hidden:true}),erg,rest);rest.append(el('div',{className:'eskn7',style:'grid-template-columns:repeat('+(K.length<5?K.length:K.length<7?3:4)+',1fr)'},...K));
     const jetzt=new Date().getHours(),gj=o?[]:gest.filter(x=>Math.abs(new Date(x.ts).getHours()-jetzt)<=2&&!l.some(y=>y.n===x.n));
     if(gj.length)rest.append(el('h2',{className:'titel',textContent:'Wie gestern um diese Zeit'}),el('div',{className:'liste',id:'esgj'},el('div',{className:'zeile'},el('button',{className:'massauf',onclick:()=>{gvor=gj;art='gest';rd();hoch()}},el('b',{textContent:gj.map(x=>x.n).join(', ')}),el('small',{textContent:esText({...esSum(gj)})})),btn('+',()=>rein_(gj),'esplus','Alles davon eintragen'))));
+    if(!o&&z){const V=plPasst(s,z,new Set(l.map(x=>x.n))),fk=z.k-s.k,fp=Math.round(z.p-s.p),zi=plZiel();
+      rest.append(el('h2',{className:'titel',textContent:V.length?'Das passt heute noch':PLNAME[zi][0]}),V.length?el('p',{className:'mute',id:'plfehlt',textContent:fp>12?'Dir fehlen noch etwa '+fp+' g Eiweiß.':'Eiweiß hast du für heute genug.'}):M('Für heute hast du genug gegessen.'),
+        el('div',{className:'liste',id:'plpasst'},...V.map(x=>el('div',{className:'zeile'},el('button',{className:'massauf',onclick:()=>waehle(x)},el('b',{textContent:x.n}),el('small',{textContent:plGm(x)+' · '+esZ(x.k)+' kcal · '+esZ(x.p)+' g Eiweiß'})),btn('+',()=>rein_([x]),'esplus',x.n+' gleich eintragen')))),
+        btn('Essensplan für heute ansehen',()=>{art='plan';hin='';zur=null;rd();hoch()},'blue wide'))}
     rest.append(el('h2',{className:'titel',textContent:o?'An dem Tag gegessen':'Heute gegessen'}));
     if(l.length){
       rest.append(el('div',{className:'liste',id:'esheute'},...l.slice().reverse().map(x=>el('div',{className:'zeile'},el('button',{className:'massauf',onclick:()=>waehle(x,x)},el('b',{textContent:x.n}),el('small',{textContent:(x.g?esGm(x.g,x.u)+', ':'')+esZ(x.p)+' g Eiweiß'})),el('span',{className:'esk7'},esZ(x.k),el('small',{textContent:' kcal'})),btn('×',()=>{const L=esNeu().t[d_()],i=L.indexOf(x);L.splice(i,1);if(!L.length)delete esNeu().t[d_()];save();hin=x.n+' gelöscht.';const dd=d_();zur=()=>{const E=esNeu();(E.t[dd]=E.t[dd]||[]).push(x);E.t[dd].sort((a,b)=>a.ts-b.ts);save()};rd()},'weg',x.n+' löschen')))));
@@ -10322,15 +10391,39 @@ function esBau(){
       const v=W.lies(100);if(typeof v==='string'){err.textContent=v;return}
       const o_=pk.o||[['100 g',100],...(G>0&&G<=3000&&G!==100?[['ganze Packung',G]]:[])];art='';w={n:n.value.trim(),k1:K/100,p1:P/100,w1:nwDa(v)?nwMal(v,.01):null,o:o_,g:o_[0][1],u:pk.u,code:pk.c};pk=null;rd();hoch()},'blue wide'),btn('Abbrechen',()=>{pk=null;art='';rd()},'wide'));
   }
+  // Essensplan: worauf achten, Beispiel-Tag und was man nicht isst
+  function plan(d){
+    o=0;const e=esD(),z=e.z,zi=plZiel(),l=esListe(d_()),s=esSum(l),nw=nwSumme(l),gl=(e.tr||{})[d_()]||0,sf=Math.round(z.k*.1/9),iso=d_();
+    const punkt=(n,t_,v,m,hoechst,knopf)=>{const gut=!hoechst&&v>=m;return el('div',{className:'plz'},el('div',{className:'plo'},el('b',{textContent:n}),el('span',{textContent:t_+(gut?' ✓':'')})),el('span',{className:'spur'+(hoechst?' plh':'')},el('span',{style:'width:'+Math.min(100,v/m*100)+'%'})),knopf||'')};
+    const trink=n=>()=>{const E=esNeu();E.tr=istO(E.tr)?E.tr:{};const v=Math.max(0,Math.min(20,(E.tr[iso]||0)+n));if(v)E.tr[iso]=v;else delete E.tr[iso];for(const k of Object.keys(E.tr).sort().slice(0,-60))delete E.tr[k];save();rd()};
+    d.append(el('section',{className:'eis7',id:'plkopf'},el('p',{style:'font-weight:600',textContent:'Ziel: '+PLNAME[zi][1]}),el('h2',{},esZ(z.k),el('small',{textContent:' kcal am Tag'})),el('p',{textContent:'mit etwa '+z.p+' g Eiweiß, verteilt auf 4 Mahlzeiten'}),el('div',{className:'row nwl'},btn('Ziel ändern ›',()=>{art='ziel';rd();hoch()},'klar'))));
+    if(hin)d.append(el('div',{className:'row',role:'status',id:'eshin',style:'margin:12px 4px 0'},el('span',{style:'flex:1',textContent:hin}),zur?btn('Rückgängig',()=>{zur();zur=null;hin='';rd()},'klar'):''));
+    const T=plTag(iso),ges=esSum(T.flatMap(m=>m.T));
+    d.append(el('h2',{className:'titel',textContent:'So könnte dein Tag aussehen'}));
+    if(!T.length)d.append(M('Mit deiner Auswahl unten finde ich keine passende Mahlzeit.'));
+    for(const m of T){const x=esSum(m.T);d.append(el('div',{className:'card plm'},el('div',{className:'plo'},el('small',{textContent:m.name}),el('small',{textContent:esZ(x.k)+' kcal · '+esZ(x.p)+' g Eiweiß'})),el('h2',{textContent:m.titel}),el('ul',{},...m.T.map(t=>el('li',{},el('span',{textContent:t.n}),el('span',{textContent:plGm(t)})))),
+      el('div',{className:'row'},btn('Eintragen',()=>{rein_(m.T,m.name+' eingetragen.')},'blue','„'+m.titel+'“ eintragen'),m.viele>1?btn('Andere Idee',()=>{const E=esNeu(),L=plFrei(m.c),w_={};for(const y of T)w_[y.c]=y.titel;w_[m.c]=plNaechste(L,L.findIndex(y=>y[0]===m.titel)+1,T.filter(y=>y!==m).flatMap(y=>plHaupt(PLMAHL[y.c].find(q_=>q_[0]===y.titel))))[0];E.pl={d:iso,w:w_};hin='';zur=null;save();rd()},'','Andere Idee für '+m.name):'')))}
+    if(T.length)d.append(M('Zusammen etwa '+esZ(ges.k)+' kcal und '+esZ(ges.p)+' g Eiweiß. Das ist nur eine Idee, du kannst alles tauschen.'));
+    d.append(el('h2',{className:'titel',textContent:'Darauf achten, Stand heute'}),el('div',{className:'card',id:'placht'},
+      punkt('Kalorien',esZ(s.k)+' von '+esZ(z.k),s.k,z.k),punkt('Eiweiß',esZ(s.p)+' von '+z.p+' g',s.p,z.p),punkt('Ballaststoffe',esZ(nw.s[4])+' von 30 g',nw.s[4],30),
+      punkt('Trinken',de(gl*.25)+' von 1,5 Litern',gl,6,false,el('div',{className:'row plt'},btn('−',trink(-1),'','Ein Glas weniger'),el('span',{textContent:gl===1?'1 Glas':gl+' Gläser'}),btn('+',trink(1),'','Ein Glas mehr, 250 ml'))),
+      punkt('Gesättigtes Fett',esZ(nw.s[1])+' g, höchstens '+sf,nw.s[1],sf,true),punkt('Salz',nwZahl(nw.s[5],5)+', höchstens 6',nw.s[5],6,true),nw.fehlt?M('Bei '+(nw.fehlt===1?'einem Eintrag':nw.fehlt+' Einträgen')+' fehlen Angaben. In Wirklichkeit ist es dort etwas mehr.'):''));
+    const tip={auf:['Iss zu jeder Mahlzeit etwas mit Eiweiß, etwa '+Math.round(z.p/4)+'\u00a0g.','Kohlenhydrate wie Reis, Nudeln, Kartoffeln und Haferflocken geben dir Kraft fürs Training.','Iss jeden Tag Obst und Gemüse, am besten 5 Handvoll.','Nüsse, Avocado, Fisch und Pflanzenöl liefern gute Fette.','Nimmst du mehr als ein halbes Kilo pro Woche zu, iss etwas weniger.','Ohne Training wachsen keine Muskeln. Bleib bei deinem Plan.'],
+      ab:['Iss zu jeder Mahlzeit etwas mit Eiweiß, etwa '+Math.round(z.p/4)+'\u00a0g. Das macht satt und schützt die Muskeln.','Füll die Hälfte vom Teller mit Gemüse.','Trink Wasser statt Limo und Saft.','Lass keine Mahlzeit aus. Ein Tag über dem Ziel ist nicht schlimm.','Mach weiter Krafttraining, damit die Muskeln bleiben.'],
+      halt:['Iss zu jeder Mahlzeit etwas mit Eiweiß, etwa '+Math.round(z.p/4)+'\u00a0g.','Nimm bei Brot, Nudeln und Reis öfter Vollkorn.','Iss jeden Tag Obst und Gemüse, am besten 5 Handvoll.','Nüsse, Fisch und Pflanzenöl liefern gute Fette.','Süßes und Fast Food sind in Ordnung, nur nicht jeden Tag.']}[zi];
+    d.append(el('h2',{className:'titel',textContent:zi==='auf'?'Das hilft beim Aufbauen':zi==='ab'?'Das hilft beim Abnehmen':'Das hilft dir'}),el('div',{className:'card'},el('ul',{className:'pltip'},...tip.map(t_=>el('li',{textContent:t_})))));
+    const N=plNie();d.append(el('h2',{className:'titel',textContent:'Das esse ich nicht'}),el('div',{className:'plnie',role:'group',ariaLabel:'Das esse ich nicht'},...PLNIE.map(([c,n])=>{const an=N.includes(c),b=btn(n,()=>{const E=esNeu(),X=plNie().filter(y=>y!==c);if(!an)X.push(c);if(X.length)E.nie=X;else delete E.nie;save();rd()},an?'an':'');b.setAttribute('aria-pressed',an);return b})),
+      M('Diese Sachen schlägt die App dann nicht vor. Bei einer Allergie schau trotzdem immer auf die Packung.'),M('Die Mengen sind Schätzungen für gesunde Erwachsene. Bist du krank, zum Beispiel an den Nieren oder mit Diabetes, sprich vorher mit deiner Ärztin oder deinem Arzt.'),btn('Zurück',()=>{art='';hin='';zur=null;rd();hoch()},'wide'));
+  }
   // Tagesziel
   function ziel(d){
-    const e=esD(),p=e.pr||{},b=(data.body||[]).slice(-1)[0],n=(ph,v,id)=>el('input',{inputMode:'decimal',placeholder:ph,ariaLabel:ph,value:v||'',id}),j=n('Alter',p.j,'esj'),cm=n('Größe in cm',p.cm,'escm'),kg=n('Gewicht in kg',b?de(num(b.kg)):p.kg&&de(p.kg),'eskg');let g=p.g||'m',a=p.a||1.6,z=p.z||'halt';const box=el('div',{}),err=el('p',{className:'mute',role:'status'});
+    const e=esD(),p=e.pr||{},b=(data.body||[]).slice(-1)[0],n=(ph,v,id)=>el('input',{inputMode:'decimal',placeholder:ph,ariaLabel:ph,value:v||'',id}),j=n('Alter',p.j,'esj'),cm=n('Größe in cm',p.cm,'escm'),kg=n('Gewicht in kg',b?de(num(b.kg)):p.kg&&de(p.kg),'eskg');let g=p.g||'m',a=p.a||1.6,z=p.z||'halt';const box=el('div',{}),err=el('p',{className:'mute',role:'status'}),zs=el('p',{className:'mute',id:'zielsatz'}),zt=()=>{zs.textContent={auf:'Muskeln aufbauen: etwas mehr essen, als du verbrauchst, und genug Eiweiß.',ab:'Langsam abnehmen: etwas weniger essen, als du verbrauchst, und genug Eiweiß.',halt:'Gewicht halten: so viel essen, wie du verbrauchst.'}[z]};zt();
     const S=(o_,v,fn,l)=>{const h=el('div',{});const m=()=>{h.textContent='';h.append(umschalter(o_,v,x=>{v=x;fn(x);m()},l))};m();return h};
-    d.append(el('div',{className:'card'},el('h2',{textContent:'Tagesziel'}),M('Daraus schätzt die App, wie viel du am Tag brauchst.'),S([['m','Mann'],['w','Frau'],['x','Andere']],g,x=>g=x,'Geschlecht'),el('div',{style:'display:grid;gap:8px'},j,cm,kg),el('p',{className:'mute',style:'margin:14px 0 0',textContent:'Dein Alltag mit Training'}),S([[1.45,'Viel sitzen'],[1.6,'Gemischt'],[1.8,'Viel auf den Beinen']],a,x=>a=x,'Alltag'),el('p',{className:'mute',style:'margin:6px 0 0',textContent:'Was möchtest du?'}),S([['halt','Halten'],['auf','Aufbauen'],['ab','Abnehmen']],z,x=>z=x,'Ziel'),err,
+    d.append(el('div',{className:'card'},el('h2',{textContent:'Tagesziel'}),M('Daraus schätzt die App, wie viel du am Tag brauchst.'),S([['m','Mann'],['w','Frau'],['x','Andere']],g,x=>g=x,'Geschlecht'),el('div',{style:'display:grid;gap:8px'},j,cm,kg),el('p',{className:'mute',style:'margin:14px 0 0',textContent:'Dein Alltag mit Training'}),S([[1.45,'Viel sitzen'],[1.6,'Gemischt'],[1.8,'Viel auf den Beinen']],a,x=>a=x,'Alltag'),el('p',{className:'mute',style:'margin:6px 0 0',textContent:'Was möchtest du?'}),S([['halt','Halten'],['auf','Aufbauen'],['ab','Abnehmen']],z,x=>{z=x;zt()},'Ziel'),zs,err,
       btn('Vorschlag berechnen',()=>{box.textContent='';err.textContent='';const x={g,a,z,j:Math.round(num(j.value)),cm:num(cm.value),kg:num(kg.value)};if(x.j<18&&x.j>0){err.textContent='Kalorienzählen ist erst ab 18 gedacht.';return}if(!(x.j>=18&&x.j<=100&&x.cm>=130&&x.cm<=230&&x.kg>=35&&x.kg<=300)){err.textContent='Bitte Alter, Größe und Gewicht prüfen.';return}
         if(z==='ab'&&x.kg/(x.cm/100)**2<20){err.textContent='Bei deinem Gewicht schlägt die App kein Abnehmen vor. Wähle „Halten“ oder „Aufbauen“, oder sprich mit deiner Ärztin oder deinem Arzt.';return}
         const v=esVorschlag(x),grund=Math.ceil(esGrund(x)/50)*50,k=n('kcal',v.k,'eszk'),pr=n('g Eiweiß',v.p,'eszp'),er=el('p',{className:'mute',role:'status'});
-        box.append(el('div',{className:'card'},el('h2',{textContent:'Etwa '+esZ(v.k)+' kcal und '+v.p+' g Eiweiß'}),M('Das ist ein Startwert, keine genaue Messung. Dein Training ist schon mitgerechnet. Trägst du auch dein Gewicht ein, schlägt die App nach ein paar Wochen eine Anpassung vor.'),el('div',{className:'row'},k,el('span',{textContent:'kcal'}),pr,el('span',{textContent:'g'})),er,btn('So übernehmen',()=>{const K=Math.round(num(k.value)),P=Math.round(num(pr.value));if(K<grund){er.textContent='Weniger als dein Grundbedarf von etwa '+esZ(grund)+' kcal nimmt die App nicht als Ziel.';return}if(K>6000||P<30||P>x.kg*2.5){er.textContent='Bitte prüf die Zahlen. Eiweiß geht hier bis '+Math.round(x.kg*2.5)+' g.';return}const E=esNeu();E.pr=x;E.z={k:K,p:P,ts:Date.now()};save();art='';hin='Tagesziel gespeichert.';zur=null;rd();hoch()},'blue wide')));box.scrollIntoView({block:'nearest'})},'blue wide')),box,
+        box.append(el('div',{className:'card'},el('h2',{textContent:'Etwa '+esZ(v.k)+' kcal und '+v.p+' g Eiweiß'}),M('Das ist ein Startwert, keine genaue Messung. Dein Training ist schon mitgerechnet. Trägst du auch dein Gewicht ein, schlägt die App nach ein paar Wochen eine Anpassung vor.'),el('div',{className:'row'},k,el('span',{textContent:'kcal'}),pr,el('span',{textContent:'g'})),er,btn('So übernehmen',()=>{const K=Math.round(num(k.value)),P=Math.round(num(pr.value));if(K<grund){er.textContent='Weniger als dein Grundbedarf von etwa '+esZ(grund)+' kcal nimmt die App nicht als Ziel.';return}if(K>6000||P<30||P>x.kg*2.5){er.textContent='Bitte prüf die Zahlen. Eiweiß geht hier bis '+Math.round(x.kg*2.5)+' g.';return}const E=esNeu();E.pr=x;E.z={k:K,p:P,ts:Date.now()};save();art='plan';hin='Tagesziel gespeichert.';zur=null;rd();hoch()},'blue wide')));box.scrollIntoView({block:'nearest'})},'blue wide')),box,
       btn(e.z?'Zurück':'Ohne Ziel zählen',()=>{art='';rd();hoch()},'wide'));
     if(e.z)d.append(btn('Ziel entfernen',()=>{const E=esNeu();delete E.z;save();art='';rd();hoch()},'wide'));
     d.append(btn('Kalorienzählen ausschalten',()=>{const E=esNeu();delete E.an;E.weg=1;save();page=0;ess=null;render();scrollTo(0,0)},'wide'),M('Beim Ausschalten bleiben deine Einträge erhalten. Wieder einschalten kannst du es in den Einstellungen.'));
