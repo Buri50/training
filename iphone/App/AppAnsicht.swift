@@ -78,7 +78,7 @@ final class AppAnsicht: UIViewController, WKNavigationDelegate, WKUIDelegate {
 /// Liefert die mitgelieferten Dateien an die Oberfläche. Ins Internet geht dabei nichts.
 final class Dateien: NSObject, WKURLSchemeHandler {
     private let ordner = Bundle.main.resourceURL!.standardizedFileURL
-    private static let arten = ["html": "text/html; charset=utf-8", "webp": "image/webp", "png": "image/png", "js": "text/javascript; charset=utf-8", "wasm": "application/wasm"]
+    private static let arten = ["html": "text/html; charset=utf-8", "webp": "image/webp", "png": "image/png", "js": "text/javascript; charset=utf-8", "wasm": "application/wasm", "dat": "application/octet-stream"]
 
     func webView(_ webView: WKWebView, start aufgabe: WKURLSchemeTask) {
         guard let ziel = aufgabe.request.url else { return }

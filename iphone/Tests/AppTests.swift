@@ -32,7 +32,7 @@ final class AppTests: XCTestCase {
     }
 
     func testDateienSindDabei() {
-        for pfad in ["Web/index.html", "rep", "rep2", "scan/zxing.js", "scan/zxing.wasm"] {
+        for pfad in ["Web/index.html", "rep", "rep2", "scan/zxing.js", "scan/zxing.wasm", "scan/lese.js", "scan/kern.js", "scan/kern.wasm", "scan/deu.dat"] {
             XCTAssertTrue(FileManager.default.fileExists(atPath: Bundle.main.resourceURL!.appendingPathComponent(pfad).path), pfad)
         }
     }
@@ -58,7 +58,17 @@ final class AppTests: XCTestCase {
         XCTAssertEqual(nummer, "4008400402222")
         let anzahl = try await web.evaluateJavaScript("Object.values(INFO).filter(x=>/^Kettlebell/.test(x.e||'')).length") as? Int ?? 0
         XCTAssertGreaterThan(anzahl, 80)
+        let werte = try await web.callAsyncJavaScript(Self.tabelle, arguments: [:], contentWorld: .page) as? String
+        XCTAssertEqual(werte, "[244,23,[9.4,1.3,14,3.5,5.5,1]]", "Nährwerttabelle nicht richtig gelesen")
     }
+
+    /// Zeichnet eine Nährwerttabelle und lässt sie von der Texterkennung lesen.
+    private static let tabelle = """
+    const c=document.createElement('canvas');c.width=900;c.height=700;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,900,700);x.fillStyle='#111';x.font='36px Helvetica,Arial,sans-serif';
+    [['Nährwerte','je 100 g'],['Brennwert','1018 kJ / 244 kcal'],['Fett','9,4 g'],['davon gesättigte Fettsäuren','1,3 g'],['Kohlenhydrate','14 g'],['davon Zucker','3,5 g'],['Ballaststoffe','5,5 g'],['Eiweiß','23 g'],['Salz','1,0 g']].forEach(([a,b],i)=>{x.textAlign='left';x.fillText(a,40,70+i*70);x.textAlign='right';x.fillText(b,860,70+i*70)});
+    const f=await new Promise(o=>c.toBlob(o,'image/png'));
+    try{const v=await tabLesen(f,()=>{});return JSON.stringify([v.k,v.p,v.w])}catch(e){return 'Fehler: '+(e&&e.message||e)}
+    """
 
     private static let strichcode = """
     const L=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'],
